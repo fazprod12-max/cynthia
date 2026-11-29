@@ -1,0 +1,83 @@
+:root{
+  --bg:#F5F8F6; --carte:#FFFFFF; --ink:#10261F; --doux:#566A63; --ligne:#DCE5E1;
+  --vert:#12876A; --vert-pale:#E2F2EC; --nuit:#0E2A24; --corail:#D9634A; --corail-pale:#FBEAE5;
+  --titre:"Bricolage Grotesque","Inter",system-ui,sans-serif;
+  --texte:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B1915; --carte:#13251F; --ink:#E8F0ED; --doux:#9DB2AA; --ligne:#24392F;
+  --vert:#3CCB9E; --vert-pale:#163A2F; --nuit:#06130F; --corail:#F08A72; --corail-pale:#3A211B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1915; --carte:#13251F; --ink:#E8F0ED; --doux:#9DB2AA; --ligne:#24392F;
+  --vert:#3CCB9E; --vert-pale:#163A2F; --nuit:#06130F; --corail:#F08A72; --corail-pale:#3A211B; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--texte);font-size:16px;line-height:1.6}
+.page{max-width:680px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:34px}
+h1,h2{font-family:var(--titre);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:1.9rem} h2{font-size:1.3rem}
+p{margin:0}
+.fil{font-size:.82rem;color:var(--doux)}
+.chapeau{color:var(--doux);margin-top:10px}
+.sources-tete{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.puce{font-size:.78rem;background:var(--vert-pale);color:var(--vert);padding:4px 10px;border-radius:999px;font-weight:600}
+section{display:flex;flex-direction:column;gap:12px}
+.question{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--vert);font-weight:600}
+.salaires{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.sal{background:var(--nuit);color:#EAF4F0;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.sal .lab{font-size:.78rem;color:#9FC2B6}
+.sal .chf{font-family:var(--titre);font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
+.sal .det{font-size:.75rem;color:#9FC2B6}
+.note{font-size:.82rem;color:var(--doux)}
+.carte{background:var(--carte);border:1px solid var(--ligne);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.use{border-top:1px solid var(--ligne);padding-top:10px;font-size:.92rem;color:var(--doux)}
+.voies{display:flex;flex-direction:column;gap:10px}
+.voie strong{display:block}
+.guichets{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.guichets a{display:block;background:var(--carte);border:1px solid var(--ligne);border-radius:8px;padding:10px 12px;color:var(--ink);text-decoration:none;font-size:.9rem}
+.guichets a span{display:block;font-size:.78rem;color:var(--doux)}
+.guichets a:hover,.guichets a:focus-visible{border-color:var(--vert);outline:none}
+.age{background:var(--vert-pale);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.age .fort{font-family:var(--titre);font-size:1.15rem;font-weight:600}
+.pont{background:var(--nuit);color:#EAF4F0;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.pont h2{color:#FFFFFF}
+.pont p{color:#C9DDD5}
+.bouton{align-self:flex-start;background:#1FB488;color:#062019;font-weight:700;border:0;border-radius:999px;padding:12px 22px;font-size:1rem;cursor:pointer;font-family:var(--texte)}
+.bouton:focus-visible{outline:3px solid #9FC2B6;outline-offset:2px}
+.voisins{display:flex;flex-wrap:wrap;gap:8px}
+.voisins span{border:1px solid #2E5247;color:#C9DDD5;border-radius:999px;padding:5px 12px;font-size:.85rem}
+footer{font-size:.8rem;color:var(--doux);border-top:1px solid var(--ligne);padding-top:16px;display:flex;flex-direction:column;gap:6px}
+a{color:var(--vert)}
+.taches{background:var(--carte);border:1px solid var(--ligne);border-radius:12px;padding:4px 18px}
+.tache{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--ligne)}
+.tache:last-child{border-bottom:0}
+.t-lab{font-family:var(--titre);font-weight:600;font-size:1rem;color:var(--vert);letter-spacing:-.005em}
+.tache p{font-size:.95rem;line-height:1.5;color:var(--ink)}
+@media (max-width:480px){.tache{grid-template-columns:1fr;gap:2px;padding:12px 0}}
+.usure{background:var(--corail-pale);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.u-titre{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--corail)}
+.u-liste{list-style:none;padding:0;gap:6px}
+.u-liste li{font-size:.94rem;line-height:1.45;padding-left:16px;position:relative}
+.u-liste li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--corail)}
+.u-liste strong{font-weight:600}
+.lieux{display:flex;flex-direction:column;gap:10px}
+.l-titre{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--doux)}
+.l-puces{display:flex;flex-wrap:wrap;gap:8px}
+.l-puces span{border:1px solid var(--ligne);background:var(--carte);border-radius:8px;padding:7px 12px;font-size:.92rem;font-weight:500}
+.l-puces em{font-style:normal;color:var(--doux);font-weight:400;margin-left:4px}
+.l-marche{display:flex;flex-wrap:wrap;gap:8px}
+.pastille{background:var(--vert-pale);color:var(--vert);font-size:.82rem;font-weight:600;border-radius:999px;padding:4px 12px}
+.source{font-size:.78rem;color:var(--doux)}
+.phrase{font-family:var(--titre);font-size:1.15rem;font-weight:600;line-height:1.35;border-left:3px solid var(--vert);padding:2px 0 2px 14px;text-wrap:balance}
+.guichets a{font-weight:600}
+.guichets a span{font-weight:400;margin-top:2px}
+.sal{gap:4px}
+.salaires + .note{margin-top:2px}
+.sal .a{font-size:.8em;font-weight:500;color:#9FC2B6}
+.voisins span{white-space:normal}
+.retour{font-size:.85rem;color:var(--vert);text-decoration:none;font-weight:600}
+.retour:hover,.retour:focus-visible{text-decoration:underline}
+a.bouton{display:inline-block;text-decoration:none}
+.autres-guides{display:flex;flex-wrap:wrap;gap:8px}
+.autres-guides a{border:1px solid var(--ligne);background:var(--carte);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:.9rem;text-decoration:none;font-weight:500}
+.autres-guides a:hover,.autres-guides a:focus-visible{border-color:var(--vert);outline:none}
+.note-lecteur{font-size:.9rem;color:var(--ink);background:var(--vert-pale);border-radius:10px;padding:10px 14px}
