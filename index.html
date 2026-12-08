@@ -4604,10 +4604,11 @@ var _RE_CITATION_ATTRIBUEE = /(vous (l['’] ?)?avez (dit|écrit|ecrit|raconté|
 function _retirerCitationsNonDites(ph) {
   var msgs = ''; try { msgs = chatHistory.filter(function (m) { return m.role === 'user'; }).map(function (m) { return m.content; }).join(' \n '); } catch (e) {}
   if (!msgs.trim()) return ph;   
+  msgs = _textePersonneCitable();   
   var n = ' ' + _normaliserTexte(msgs).replace(/\s+/g, ' ') + ' ', change = false;
   var out = String(ph || '').replace(_RE_CITATION_ATTRIBUEE, function (tout) {
     var c = tout.replace(/^[^«]*«\s*/, '').replace(/\s*»$/, '').replace(/[…]|\.\.\./g, ' ').trim();
-    var ok = c.split(/\s+/).length >= 3 ? _citationDiteRapport(c) : n.indexOf(' ' + _normaliserTexte(c).trim() + ' ') !== -1;
+    var ok = !_estQuestionPersonne(c) && (c.split(/\s+/).length >= 3 ? _citationDiteRapport(c) : n.indexOf(' ' + _normaliserTexte(c).trim() + ' ') !== -1);
     if (ok) return tout;
     change = true; return '';
   });
@@ -5342,6 +5343,20 @@ function _messageEnAnglais(txt) {
   var fr = texte.match(/\b(le|la|les|et|vous|votre|vos|est|sont|j'ai|je|j'|pour|avec|mais|pas|oui|non|c'est|qu'|que|qui|quand|où|mon|ma|mes)\b/g) || [];
   return en.length >= 3 && en.length > fr.length;
 }
+
+function _retirerCitationForteQuestion(data) {
+  try {
+    if (!data) return data;
+    var P = data.profil_personnalite || {};
+    [P, data].forEach(function (o) {
+      if (o && o.citation_forte && String(o.citation_forte).toLowerCase().trim() !== 'null' && _estQuestionPersonne(o.citation_forte)) {
+        try { console.warn('[CYNTH] Citation en exergue retirée : c\'est une question posée par la personne : « ' + o.citation_forte + ' »'); } catch (e) {}
+        o.citation_forte = null;
+      }
+    });
+  } catch (e) {}
+  return data;
+}
 function _marquerCitationTraduite(data) {
   try {
     if (!data) return data;
@@ -6043,8 +6058,10 @@ function _citationReelleB(t) {
     var r = _racinesB(p), meilleur = null, score = 0;
     try {
       chatHistory.filter(function (m) { return m.role === 'user'; }).forEach(function (m) {
-        var k = Object.keys(_racinesB(m.content)).filter(function (x) { return r[x]; }).length;
-        if (k > score) { score = k; meilleur = String(m.content).trim(); }
+        var aff = _sansQuestionsPersonne(m.content);   
+        if (!aff) return;
+        var k = Object.keys(_racinesB(aff)).filter(function (x) { return r[x]; }).length;
+        if (k > score) { score = k; meilleur = aff; }
       });
     } catch (e) {}
     return (score >= 2 && meilleur) ? 'Vous avez dit : « ' + meilleur + ' ».' : '';
@@ -7458,6 +7475,18 @@ var _SUJETS_FORCES_V3 = ['parcours', 'recit', 'aime', 'plus_jamais', 'recit_hors
 var _QUESTION_AIME_V3 = 'Qu\u2019est-ce que vous aimez faire dans votre travail, ou dans ce que vous avez fait jusqu\u2019ici : quelles tâches, quels moments ?';
 var _QUESTION_PLUS_JAMAIS_V3 = 'Et qu\u2019est-ce que vous ne voulez plus retrouver dans un futur métier ?';
 
+
+function _reponseAffirmeeV3(tour) {
+  if (!tour) return '';
+  try {
+    var u = chatHistory.filter(function (m) { return m.role === 'user'; });
+    for (var i = tour; i < Math.min(u.length, tour + 2); i++) {
+      var a = _sansQuestionsPersonne(String(u[i].content || '').trim().slice(0, 300));
+      if (a) return a;
+    }
+  } catch (e) {}
+  return '';
+}
 function _reponseAuTourV3(tour) {
   if (!tour) return '';
   try { var u = chatHistory.filter(function (m) { return m.role === 'user'; }); return u[tour] ? String(u[tour].content || '').trim().slice(0, 300) : ''; } catch (e) { return ''; }
@@ -8378,7 +8407,8 @@ function _alignerSelectionMiroirV3(retenus) {
   var preuves = retenus._preuvesValidees instanceof Map ? retenus._preuvesValidees : (retenus._preuvesValidees = new Map());
   var nr = _normaliserTexte(c.reaction), num = null, max = 0;
   preuves.forEach(function (p, n) { max = Math.max(max, n); if (!num && p && p.citation && nr.indexOf(_normaliserTexte(p.citation).trim()) !== -1) num = n; });
-  if (!num) { num = max + 1; preuves.set(num, { texte: 'Vous avez dit, en découvrant cette journée : « ' + c.reaction.slice(0, 180) + ' ».', citation: c.reaction.slice(0, 300), domaineEnvie: null, origine: 'messages' }); }
+  var _reacAff = _sansQuestionsPersonne(c.reaction);   
+  if (!num) { num = max + 1; preuves.set(num, { texte: _reacAff ? 'Vous avez dit, en découvrant cette journée : « ' + _reacAff.slice(0, 180) + ' ».' : 'Vous avez choisi cette journée parmi celles décrites.', citation: _reacAff.slice(0, 300), domaineEnvie: null, origine: 'messages' }); }
   var preuve = Object.assign({ num: num }, preuves.get(num));
   c.aime.slice().reverse().forEach(function (id) {
     var k = retenus.findIndex(function (m) { return m && m.id === id; });
@@ -8462,19 +8492,42 @@ function _reveleV3() {
     if (e.pointTexte) r.pourMonter = e.pointTexte;
     
     var _vraie = function (t) { return t && t.split(/\s+/).length >= 3 && !/^\s*(rien|je (ne )?sais pas|je sais pas|aucune id[ée]e|pas grand[- ]chose)\b/i.test(t); };
-    var _ai = _reponseAuTourV3(e.aimeTour), _pj = _reponseAuTourV3(e.plusJamaisTour);
+    
+    var _ai = _reponseAffirmeeV3(e.aimeTour), _pj = _reponseAffirmeeV3(e.plusJamaisTour);
     if (_vraie(_ai)) r.aime = _ai;
     if (_vraie(_pj)) r.plusJamais = _pj;
-    if (e.premierPas && _premierPasActionV3(e.premierPas)) r.premierPas = e.premierPas;   
+    if (r.journee) { r.journee.reaction = _sansQuestionsPersonne(r.journee.reaction); }
+    if (r.pourMonter) { r.pourMonter = _sansQuestionsPersonne(r.pourMonter); if (!_vraie(r.pourMonter)) delete r.pourMonter; }
+    if (e.premierPas && _premierPasActionV3(e.premierPas) && !_estQuestionPersonne(e.premierPas)) r.premierPas = e.premierPas;   
     return Object.keys(r).length ? r : null;
   } catch (er) { return null; }
+}
+
+var _RE_DEBUT_QUESTION_PERSONNE = /^\s*(est[- ]ce que?|est[- ]ce qu['’]|c['’]est quoi|ca veut dire|ça veut dire|qu['’]est[- ]ce|que voulez[- ]vous dire|vous voulez dire|tu veux dire|vous parlez de|c['’]est[- ]a[- ]dire|c['’]est[- ]à[- ]dire|comment ca|comment ça|pardon\b|je ne comprends pas|je comprends pas|j['’]ai pas compris|je n['’]ai pas compris)/i;
+function _estQuestionPersonne(ph) {
+  var t = String(ph || '').trim().replace(/[»"”’\s]+$/, '');
+  if (!t) return false;
+  return /\?$/.test(t) || _RE_DEBUT_QUESTION_PERSONNE.test(t);
+}
+
+function _sansQuestionsPersonne(t) {
+  return String(t || '').split(/(?<=[.!?…])\s+|\n+/).filter(function (p) { return p.trim() && !_estQuestionPersonne(p); })
+    .join(' ').replace(/\s{2,}/g, ' ').trim();
+}
+
+function _textePersonneCitable() {
+  try {
+    return chatHistory.filter(function (m) { return m.role === 'user'; })
+      .map(function (m) { return _sansQuestionsPersonne(m.content); }).join(' \n ');
+  } catch (e) { return ''; }
 }
 
 function _citationDiteRapport(cit) {
   var c = String(cit == null ? '' : cit).trim();
   if (!c || /^null$/i.test(c) || c.split(/\s+/).length < 3) return false;
+  if (_estQuestionPersonne(c)) return false;
   try {
-    var siens = chatHistory.filter(function (m) { return m.role === 'user'; }).map(function (m) { return m.content; }).join(' \n ');
+    var siens = _textePersonneCitable();
     return _preuveRetrouvee(c, siens) >= 0.8;
   } catch (e) { return false; }
 }
@@ -10290,7 +10343,7 @@ function _preparerRapportEnFond() {
           if (!k || vus[k]) return false; vus[k] = 1; return true;
         });
       }
-      window._reportData = _purgerFragmentsCasses(_corrigerRapport24oct(_corrigerRapport19oct(_verifierChampsLibres(_verifierAucuneEcheance(_garantirConcretementFormateur(_garantirRessourcesMinimales(_purgerFormationDesResumes(_corrigerLangueProfond(deepStripDash(_corrigerTypeChangement(_verifierIdsLibres(_verifierFrontalier(_verifierUrls(_verifierGuichets(_verifierPoleEmploi(_verifierHeuresParMetier(_marquerCitationTraduite(_verifierChiffres(_verifierAffirmationsMarche(_neutraliserPasEncoreProfond(_verifierFormulesLegales(_verifierArticle32Titres(_purgerAgesInventes(_retirerMetaRaisonnementProfond(data), _agesReellementDits()))))))))))))))))))))))));
+      window._reportData = _purgerFragmentsCasses(_corrigerRapport24oct(_corrigerRapport19oct(_verifierChampsLibres(_verifierAucuneEcheance(_garantirConcretementFormateur(_garantirRessourcesMinimales(_purgerFormationDesResumes(_corrigerLangueProfond(deepStripDash(_corrigerTypeChangement(_verifierIdsLibres(_verifierFrontalier(_verifierUrls(_verifierGuichets(_verifierPoleEmploi(_verifierHeuresParMetier(_marquerCitationTraduite(_retirerCitationForteQuestion(_verifierChiffres(_verifierAffirmationsMarche(_neutraliserPasEncoreProfond(_verifierFormulesLegales(_verifierArticle32Titres(_purgerAgesInventes(_retirerMetaRaisonnementProfond(data), _agesReellementDits())))))))))))))))))))))))));
       _signalerMontantsDouteux(window._reportData);
       try { _stashReport(); } catch (e) {}
       try { _marquerEntretienTermine(); } catch (e) {}
@@ -11013,7 +11066,7 @@ function doEndChat() {
       }
       _compter('rapport', (Date.now() - _tDebutRapport) / 1000);
       { var _seenM = {}; data.top_metiers = data.top_metiers.filter(function(m){ var k = ((m && (m.id || m.titre)) || '').toString().toLowerCase().trim(); if (!k || _seenM[k]) return false; _seenM[k] = 1; return true; }); }
-      window._reportData = _purgerFragmentsCasses(_corrigerRapport24oct(_corrigerRapport19oct(_verifierChampsLibres(_verifierAucuneEcheance(_garantirConcretementFormateur(_garantirRessourcesMinimales(_purgerFormationDesResumes(_corrigerLangueProfond(deepStripDash(_corrigerTypeChangement(_verifierIdsLibres(_verifierFrontalier(_verifierUrls(_verifierGuichets(_verifierPoleEmploi(_verifierHeuresParMetier(_marquerCitationTraduite(_verifierChiffres(_verifierAffirmationsMarche(_neutraliserPasEncoreProfond(_verifierFormulesLegales(_verifierArticle32Titres(_purgerAgesInventes(_retirerMetaRaisonnementProfond(data), _agesReellementDits()))))))))))))))))))))))));
+      window._reportData = _purgerFragmentsCasses(_corrigerRapport24oct(_corrigerRapport19oct(_verifierChampsLibres(_verifierAucuneEcheance(_garantirConcretementFormateur(_garantirRessourcesMinimales(_purgerFormationDesResumes(_corrigerLangueProfond(deepStripDash(_corrigerTypeChangement(_verifierIdsLibres(_verifierFrontalier(_verifierUrls(_verifierGuichets(_verifierPoleEmploi(_verifierHeuresParMetier(_marquerCitationTraduite(_retirerCitationForteQuestion(_verifierChiffres(_verifierAffirmationsMarche(_neutraliserPasEncoreProfond(_verifierFormulesLegales(_verifierArticle32Titres(_purgerAgesInventes(_retirerMetaRaisonnementProfond(data), _agesReellementDits())))))))))))))))))))))))));
       _signalerMontantsDouteux(window._reportData);
       if (loadDiv) loadDiv.style.display = 'none';
       
@@ -13234,6 +13287,20 @@ function _ficheFormationLongueSansSalaire(fiche) {
 }
 
 
+
+var _PLANCHER_QUESTIONNAIRE_V3 = { '3000_3999': 3000, '4000_4999': 4000, '5000_5999': 5000, '6000plus': 6000 };
+function _contraintesAvecQuestionnaire(c) {
+  var r = (typeof _repV3 === 'function') ? _repV3() : null;
+  if (!r) return c;
+  var out = Object.assign({ revenuPlancher: null, revenuObjectif: null, revenuReference: null,
+    accepteBaisse: false, refuseFormationLongueSansSalaire: false }, c || {});
+  var change = false, p = _PLANCHER_QUESTIONNAIRE_V3[r.revenuMin];
+  if (p && out.revenuPlancher === null) { out.revenuPlancher = p; out._plancherQuestionnaire = true; change = true; }
+  if (r.formation === 'longue_emploi' && !out.refuseFormationLongueSansSalaire) { out.refuseFormationLongueSansSalaire = true; change = true; }
+  if (r.formation === 'aucune' || r.formation === 'courte') { out.refuseFormationLongue = r.formation; change = true; }
+  return change ? out : c;
+}
+
 function _filtrerSeuilFinancier(topMetiers, contraintes) {
   var liste = Array.isArray(topMetiers) ? topMetiers : [];
   if (!liste.length || !contraintes) return liste;
@@ -13248,14 +13315,15 @@ function _filtrerSeuilFinancier(topMetiers, contraintes) {
 
   var seuilDepart = null, libelleSeuil = '';
   if (plancher !== null) {
-    seuilDepart = plancher; libelleSeuil = 'votre plancher annoncé';
+    seuilDepart = plancher; libelleSeuil = contraintes._plancherQuestionnaire ? 'le revenu minimum que vous avez indiqué' : 'votre plancher annoncé';
   } else if (actuel !== null) {
     seuilDepart = contraintes.accepteBaisse ? actuel * 0.9 : actuel; libelleSeuil = 'votre revenu actuel';
   }
   var seuilObjectif = (plancher === null && objectif !== null) ? objectif : null;
 
   var refuseFormation = !!contraintes.refuseFormationLongueSansSalaire;
-  if (seuilDepart === null && seuilObjectif === null && !refuseFormation) return liste; 
+  var refuseLongue = contraintes.refuseFormationLongue || false;   
+  if (seuilDepart === null && seuilObjectif === null && !refuseFormation && !refuseLongue) return liste; 
 
   var evalues = liste.map(function (m) {
     var fiche = (typeof METIERS_DB !== 'undefined') ? METIERS_DB.find(function (x) { return x.id === m.id; }) : null;
@@ -13268,7 +13336,13 @@ function _filtrerSeuilFinancier(topMetiers, contraintes) {
       var se = _salaireExpNombre(fiche);
       if (se !== null && se < seuilObjectif) motifs.push('même avec l\'expérience, ce métier n\'atteint pas l\'objectif que vous visez');
     }
-    if (refuseFormation && fiche && _ficheFormationLongueSansSalaire(fiche)) {
+    
+    if (refuseLongue && fiche && fiche.formation && _familleNormalisee(m._famille) === _FAM_NOUVEAU
+        && _dureeCourte(String(fiche.formation)) === false) {
+      motifs.push(refuseLongue === 'aucune'
+        ? 'cette voie demande une formation de plusieurs années, alors que vous ne souhaitez pas vous former'
+        : 'cette voie demande une formation de plusieurs années, alors que vous visez une formation courte');
+    } else if (refuseFormation && fiche && _ficheFormationLongueSansSalaire(fiche)) {
       motifs.push('cette voie suppose une formation longue, sans salaire pendant les études');
     }
     return { m: m, motifs: motifs, estNouveau: _familleNormalisee(m._famille) === _FAM_NOUVEAU };
@@ -14015,7 +14089,8 @@ contraintes = UNIQUEMENT les champs qu'elle a vraiment donnés, chacun avec sa c
   console.log('[CYNTH] fiche de preuves + sélection (appel fusionné) : ' + Math.round(_t1 - _t0) + ' ms');
   try { await _reprendreCitationsManquantes(brut, motsUtilisateur, cvTexte, appel); } catch (e) {}
 
-  const sesMots = String(motsUtilisateur || '') + ' ' + String(cvTexte || '') + ' ' + String(quizTalents || '');
+  
+  const sesMots = _sansQuestionsPersonne(String(motsUtilisateur || '')) + ' ' + String(cvTexte || '') + ' ' + String(quizTalents || '');
 
   
   const preuvesBrutes = (brut && Array.isArray(brut.preuves)) ? brut.preuves : [];
@@ -15411,7 +15486,8 @@ ${fmtRule} FORMAT ABSOLU : tu réponds UNIQUEMENT par un objet JSON valide, rien
   
   
   
-  const _contraintesFinancieres = (_metiersRetenus && _metiersRetenus._contraintes) || null;
+  
+  const _contraintesFinancieres = _contraintesAvecQuestionnaire((_metiersRetenus && _metiersRetenus._contraintes) || null);
   
   const _preuvesFiche = (_metiersRetenus && _metiersRetenus._preuvesValidees) || new Map();
 
