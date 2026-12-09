@@ -3623,9 +3623,10 @@ const CONFIG = {
   
   
   PRIX_LANCEMENT: 59.00,
-  FIN_LANCEMENT: '2026-12-31',
   
-  PRIX_APRES_LANCEMENT: 79.00,
+  FIN_LANCEMENT: '',
+  
+  PRIX_APRES_LANCEMENT: 59.00,
   
   OFFRE_CONSEILLER_ACTIVE: false,
   PRIX_CONSEILLER: 129.00,
@@ -3638,6 +3639,7 @@ const CONFIG = {
   },
   
   get FIN_LANCEMENT_DATE() {
+    if (!this.FIN_LANCEMENT) return null;
     var f = new Date(this.FIN_LANCEMENT);
     return isNaN(f.getTime()) ? null : f;
   },
@@ -3699,7 +3701,8 @@ function _majBlocPrix() {
   }
   var elCadeau = document.getElementById('lp-price-cadeau');
   if (elCadeau) {
-    var cadeau = lancement && _offreCadeauEnCours();
+    
+    var cadeau = !CONFIG.RAPPORT_GRATUIT && _offreCadeauEnCours();
     elCadeau.textContent = cadeau ? _TEXTE_CADEAU_PRIX : '';
     elCadeau.style.display = cadeau ? '' : 'none';
   }
