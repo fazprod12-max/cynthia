@@ -8726,6 +8726,16 @@ function _repriseParCodeV3(dernier) {
   if (Object.keys(_racinesEcouteV3(cite)).length < 2) return '';
   return '« ' + cite.charAt(0).toUpperCase() + cite.slice(1) + ' » : c\'est noté, on s\'en sert pour votre plan.';
 }
+
+function _repriseDejaFaiteV3(reply, dernier) {
+  var sien = _normaliserTexte(dernier);
+  var cits = String(reply || '').match(/«\s*([^»]+?)\s*»/g) || [];
+  if (cits.some(function (c) { var n = _normaliserTexte(c.replace(/[«»]/g, '')).trim(); return n.split(/\s+/).length >= 2 && sien.indexOf(' ' + n + ' ') !== -1; })) return true;
+  var r4 = function (t) { var o = {}; _normaliserTexte(t).split(/\s+/).forEach(function (w) { if (w.length >= 4 && _MOTS_VIDES_ECOUTE_V3.indexOf(w) === -1) o[w.slice(0, 4)] = 1; }); return o; };
+  var a = r4(dernier), b = r4(reply), n = 0;
+  for (var k in b) if (a[k]) n++;
+  return n >= 2;
+}
 function _manqueRepriseV3(reply, dernier) {
   var sienne = _racinesEcouteV3(dernier), n = Object.keys(sienne).length;
   if (n < 3) return false;
@@ -9211,7 +9221,7 @@ async function _callCynthAIv3(messages) {
     else { reply = _remplacerQuestionV3(reply, _ch.question()); _traceTourCourant.filtres.push('chemin : question écrite par le code (' + d.chemin + ')'); }
   }
   
-  if (_ch && _manqueRepriseV3(reply, lastUserMsg)) {
+  if (_ch && _manqueRepriseV3(reply, lastUserMsg) && !_repriseDejaFaiteV3(reply, lastUserMsg)) {
     var _rp = _repriseParCodeV3(lastUserMsg);
     if (_rp) { reply = _rp + ' ' + reply; _traceTourCourant.filtres.push('reprise écrite par le code (chemin)'); }
   }
@@ -11397,7 +11407,7 @@ var _Q_ECOUTE_RESSENTI = {
 };
 var _Q_FREINS = { financier: 'contraintes financières', idees: "manque d'idées", confiance: 'manque de confiance', age: "peur liée à l'âge" };
 var _Q_ECOUTE_FREIN = [
-  ['financier', "C'est noté : le rapport indiquera les financements possibles pour une formation."],
+  ['financier', "C'est noté : votre rapport tiendra compte de vos contraintes financières."],
   ['idees', "C'est noté : trouver des idées concrètes, c'est justement le but de l'entretien."],
   ['confiance', "C'est noté : on partira de ce que vous avez déjà réussi."],
   ['age', "C'est noté : on en parlera franchement, avec des pistes réalistes."]
@@ -12911,12 +12921,14 @@ const _MARQUEURS_REFUS = ['ne veux plus', 'veux plus', 'ne veux pas', 'plus jama
   'me pese', 'me pesait', 'me pesent', 'me tue', 'me tuait'];
 
 function _conditionsRefusees(motsUtilisateur) {
-  const t = _normaliserTexte(String(motsUtilisateur || ''));
+  
+  const brut = String(motsUtilisateur || '');
+  const t = _normaliserTexte(brut);
   
   let pj = '';
   try { if (typeof _etatV3 !== 'undefined' && _etatV3.plusJamaisTour) pj = _normaliserTexte(_reponseAuTourV3(_etatV3.plusJamaisTour)); } catch (e) {}
   if (!t && !pj) return [];
-  const phrases = t ? t.split(/[.!?;\n]+/) : [];
+  const phrases = t.trim() ? brut.split(/[.!?;\n]+/).map(_normaliserTexte) : [];
   return CONDITIONS_REFUSEES.filter(c =>
     (pj && c.signaux.some(sig => _contientMot(pj, sig) || pj.includes(sig))) ||
     phrases.some(ph =>
@@ -13285,8 +13297,61 @@ function _ficheFormationLongueSansSalaire(fiche) {
   var texte = String(fiche.formation);
   if (_dureeCourte(texte) !== false) return false;          
   var norm = _normaliserTexte(texte);
-  var remuneree = /\bdual\b/.test(norm) || /en emploi/.test(norm) || /\bremunere/.test(norm);
+  
+  var remuneree = /\bdual\b/.test(norm) || /en emploi/.test(norm) || /\bremunere/.test(norm) || /\bart(icle)? 32\b/.test(norm);
   return !remuneree;
+}
+
+
+function _refusFormationV3() {
+  var r = (typeof _repV3 === 'function') ? _repV3() : null;
+  var f = r && r.formation;
+  return (f === 'aucune' || f === 'courte' || f === 'longue_emploi') ? f : null;
+}
+
+function _exigenceFormationFiche(fiche) {
+  if (!fiche || !fiche.formation) return null;
+  if (_accesParExperience(fiche.formation)) return 'aucune';
+  return _dureeCourte(String(fiche.formation)) === true ? 'courte' : 'formation';
+}
+function _formationEnEmploiFiche(fiche) {
+  var n = _normaliserTexte(String((fiche && fiche.formation) || ''));
+  return /\bdual\b/.test(n) || /en emploi/.test(n) || /en cours d emploi/.test(n) || /\bart(icle)? 32\b/.test(n);
+}
+function _respecterRefusFormationV3(liste) {
+  var refus = _refusFormationV3();
+  if (!Array.isArray(liste) || !refus) return { liste: liste, note: null };
+  var touches = 0;
+  var out = liste.map(function (m) {
+    var fiche = (m && typeof METIERS_DB !== 'undefined') ? METIERS_DB.find(function (x) { return x.id === m.id; }) : null;
+    var ex = _exigenceFormationFiche(fiche);
+    if (!ex || ex === 'aucune') return m;
+    var enEmploi = _formationEnEmploiFiche(fiche);
+    var heurte = refus === 'aucune' ? true
+      : refus === 'courte' ? ex === 'formation'
+      : (ex === 'formation' && !enEmploi);   
+    if (!heurte) return m;
+    touches++;
+    var voie = String(fiche.formation).replace(/\s*[;.]\s*$/, '');
+    var raison = refus === 'aucune'
+      ? 'ce métier demande une formation (' + voie + '), alors que vous avez indiqué ne pas vouloir vous former'
+      : refus === 'courte'
+        ? 'ce métier demande une formation de plus d’un an (' + voie + '), alors que vous visez une formation courte'
+        : 'ce métier demande une formation (' + voie + ') qui ne se fait pas en gardant un emploi, alors que vous voulez garder le vôtre';
+    if (enEmploi && refus !== 'longue_emploi') raison += '. Elle peut se préparer en gardant votre emploi : à vous de voir si elle vaut l’effort';
+    
+    var ancienne = String(m._reserve || '').split(/\s*;\s*/).filter(function (x) { return x && !/formation (longue|de plusieurs ann)/.test(x); }).join(' ; ');
+    return Object.assign({}, m, { type: 'piste', _aExplorer: true, _formationRefusee: refus, _reserve: ancienne ? (ancienne + ' ; ' + raison) : raison });
+  });
+  var note = null;
+  if (touches && !out.some(function (m) { return m && m.type === 'principal'; })) {
+    note = refus === 'aucune'
+      ? 'Vous avez indiqué ne pas vouloir vous former. Aucune des pistes ci-dessous ne s’ouvre sans formation : c’est pourquoi aucune n’est marquée « Idéal ». Pour chacune, la fiche dit ce qu’elle demande, et si elle peut se préparer en gardant votre emploi.'
+      : refus === 'courte'
+        ? 'Vous avez indiqué viser une formation courte. Les pistes ci-dessous demandent toutes une formation de plus d’un an : c’est pourquoi aucune n’est marquée « Idéal ». Pour chacune, la fiche dit ce qu’elle demande.'
+        : 'Vous avez indiqué vouloir vous former en gardant votre emploi. Les pistes ci-dessous demandent une formation qui ne se fait pas en emploi : c’est pourquoi aucune n’est marquée « Idéal ».';
+  }
+  return { liste: out, note: note };
 }
 
 
@@ -15059,10 +15124,19 @@ function _retrograderAtoutsIncertains(topMetiers) {
 
 
 var _RE_AFFIRMATION_MARCHE = /\b(?:les\s+|l')?(?:employeurs?|recruteurs?|entreprises)\b[^.!?]{0,60}\b(?:cherche|cherchent|recherche|recherchent|demande|demandent|veut|veulent|attend|attendent)\b|\b(?:cherche|cherchent|recherche|recherchent|demande|demandent|veut|veulent|attend|attendent)\b[^.!?]{0,60}\b(?:les\s+|l')?(?:employeurs?|recruteurs?|entreprises)\b|\ble\s+march[ée](?:\s+du\s+travail)?(?![a-zà-ÿ])[^.!?]{0,60}\b(?:demande|cherche|recherche|veut|attend)\b|\b(?:demande|cherche|recherche|veut|attend)\b[^.!?]{0,60}\ble\s+march[ée](?:\s+du\s+travail)?(?![a-zà-ÿ])/i;
+
+function _phraseDeLaPersonne(ph) {
+  try {
+    if (_citationDiteRapport(String(ph).replace(/[«»"]/g, ''))) return true;
+    var pas = (typeof _etatV3 !== 'undefined' && _etatV3 && _etatV3.premierPas) || '';
+    return !!(pas && _preuveRetrouvee(String(ph), pas) >= 0.6);
+  } catch (e) { return false; }
+}
 function _purgerAffirmationMarche(txt) {
   if (typeof txt !== 'string' || !_RE_AFFIRMATION_MARCHE.test(txt)) return txt;
   return _decouperPhrases(txt).filter(function (ph) {
     if (!_RE_AFFIRMATION_MARCHE.test(ph)) return true;
+    if (_phraseDeLaPersonne(ph)) return true;
     try { console.warn('[CYNTH] Affirmation non sourcée sur le marché/les employeurs retirée : « ' + ph.trim() + ' »'); } catch (e) {}
     return false;
   }).join('').replace(/\s{2,}/g, ' ').trim();
@@ -15074,7 +15148,7 @@ function _verifierAffirmationsMarche(data) {
     
     
     var parcourir = function (v, cle) {
-      if (typeof v === 'string') return cle === 'citation_forte' ? v : _purgerAffirmationMarche(v);
+      if (typeof v === 'string') return (cle === 'citation_forte' || cle === 'premierPas' || cle === 'pourMonter' || cle === 'aime' || cle === 'plusJamais' || cle === 'reaction') ? v : _purgerAffirmationMarche(v);
       if (Array.isArray(v)) return v.map(function (x) { return parcourir(x, cle); });
       if (v && typeof v === 'object') { for (var k in v) if (Object.prototype.hasOwnProperty.call(v, k)) v[k] = parcourir(v[k], k); return v; }
       return v;
@@ -15760,8 +15834,9 @@ ${_REGLE_ART32_ET_PREUVES}`;
     _niveauPersonneEstime);
   _tr('classement de transférabilité', _topMetiersAvantEntonnoir);
   
-  const _topMetiersFinal = _tr('entonnoir : fiche officielle, « À préparer »',
-    _appliquerCadresV3(_appliquerChoixMiroirFinalV3(_finaliserEntonnoir(_topMetiersAvantEntonnoir, _mt.top_metiers || [], _relevantMetiers, _contraintesFinancieres))));
+  
+  const _refusFormationFinal = _respecterRefusFormationV3(_appliquerCadresV3(_appliquerChoixMiroirFinalV3(_finaliserEntonnoir(_topMetiersAvantEntonnoir, _mt.top_metiers || [], _relevantMetiers, _contraintesFinancieres))));
+  const _topMetiersFinal = _tr('entonnoir : fiche officielle, « À préparer », formation refusée', _refusFormationFinal.liste);
   try { _traceR().retenues = _topMetiersFinal.map(m => ({ id: m.id, titre: m.titre, type: m.type })); } catch (e) {}
   
   const _famillesPourTexte = _grouperFamillesMetiers(_topMetiersFinal);
@@ -15801,7 +15876,8 @@ ${_REGLE_ART32_ET_PREUVES}`;
     valeurs: (_pf.valeurs_professionnelles && _pf.valeurs_professionnelles.cles) || _fb.valeurs,
     profil_resume: (_pf.profil_personnalite && _pf.profil_personnalite.resume) || _fb.profil_resume,
     
-    revele: (typeof _reveleV3 === 'function') ? _reveleV3() : null
+    revele: (typeof _reveleV3 === 'function') ? _reveleV3() : null,
+    _noteFormation: _refusFormationFinal.note || ''
   };
 
   const _verif = _corrigerVoies(_assemble);
@@ -16789,7 +16865,9 @@ function downloadRapport(){
         return `<div class="cmp-ligne"><span class="cmp-nom">${esc(m.titre)}</span><span><span class="cmp-badge ${isPrinc(m) ? 'ideal' : 'explo'}">${st}</span></span><span data-l="Salaire de départ">${sd ? esc(_salaireSansTiret(sd).replace(/\s*\/\s*mois\s*$/i, ' / mois')) : 'pas de chiffre assez précis'}</span><span data-l="Formation">${formation ? esc(formation.split(' (')[0]) : 'à vérifier'}</span><span data-l="Marché">${marche ? esc(marche) : 'non renseigné'}</span></div>`;
       }).join('')
     + `<div class="cmp-source"><div class="minilabel">D'où viennent les chiffres</div><p>Les salaires et les formations viennent de nos fiches métier (orientation.ch, jobs.ch, SEFRI). La source et la date du relevé sont écrites sur chaque fiche ci-dessus.</p></div></div>` : '';
-  const secMetiers = secWrap('Vos métiers, alignés sur le marché suisse', _sousTitreMetiers(_famGroupes), bandeauTransfert + metiersHtml + noteScore + comparatif, 'sec-metiers');
+  
+  const noteFormation = data._noteFormation ? `<div class="reserve note-formation"><b>Ce que vous avez dit sur la formation :</b> ${esc(data._noteFormation)}</div>` : '';
+  const secMetiers = secWrap('Vos métiers, alignés sur le marché suisse', _sousTitreMetiers(_famGroupes), noteFormation + bandeauTransfert + metiersHtml + noteScore + comparatif, 'sec-metiers');
   
   const secAutrement = secWrap('Votre métier, autrement', "Le même savoir-faire, dans un autre cadre : ce que disent les sources officielles.", (typeof _htmlMetierAutrementV3 === 'function') ? _htmlMetierAutrementV3(esc) : '');
 
