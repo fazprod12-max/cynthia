@@ -13312,7 +13312,61 @@ function _refusFormationV3() {
 function _exigenceFormationFiche(fiche) {
   if (!fiche || !fiche.formation) return null;
   if (_accesParExperience(fiche.formation)) return 'aucune';
+  
+  if (/(^| )sans diplome( |$)|(^| )pas de diplome( |$)|(^| )pas de formation reglementee( |$)/.test(_normaliserTexte(String(fiche.formation)))) return 'aucune';
   return _dureeCourte(String(fiche.formation)) === true ? 'courte' : 'formation';
+}
+
+function _idsAccessiblesSansFormationV3(refus) {
+  if (!refus || refus === 'longue_emploi' || typeof METIERS_DB === 'undefined') return [];
+  return METIERS_DB.filter(function (f) { var e = _exigenceFormationFiche(f); return e === 'aucune' || (refus === 'courte' && e === 'courte'); })
+    .map(function (f) { return f.id; });
+}
+function _blocSansFormationV3() {
+  var refus = _refusFormationV3();
+  var ids = _idsAccessiblesSansFormationV3(refus);
+  if (!ids.length) return '';
+  var liste = ids.map(function (id) { var f = METIERS_DB.find(function (x) { return x.id === id; }); return id + ' (' + (f ? f.titre : id) + ')'; }).join(', ');
+  return '\n\nFORMATION : au questionnaire, la personne a indiqué ' + (refus === 'aucune' ? 'ne pas vouloir se former' : 'viser une formation courte')
+    + '. Métiers de la base qui s\'ouvrent ' + (refus === 'aucune' ? 'sans formation' : 'sans formation ou avec une formation courte') + ' : ' + liste + '.'
+    + '\nSi ses MESSAGES soutiennent un de ces métiers (une preuve tirée de ce qu\'elle a raconté), propose-le parmi les candidats, en plus des autres.'
+    + ' Ne propose jamais un de ces métiers s\'il heurte ce qu\'elle a refusé (efforts physiques, horaires, vente…). Sans preuve, ne le propose pas.';
+}
+
+function _versFormationEnEmploiV3(id) {
+  var v = (typeof VARIANTES_METIERS !== 'undefined') && VARIANTES_METIERS[id];
+  if (!v || !Array.isArray(v.fc) || typeof METIERS_DB === 'undefined') return '';
+  var slug = function (u) { return String(u || '').replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop(); };
+  var vus = {}, cibles = [];
+  v.fc.forEach(function (x) {
+    var s = slug(x && x[1]);
+    if (!s) return;
+    var f = METIERS_DB.find(function (m) { return m.id !== id && m.orientation && slug(m.orientation) === s; });
+    if (!f || vus[f.id] || !_formationEnEmploiFiche(f)) return;
+    vus[f.id] = 1;
+    var sal = _salaireAffichable(String(f.salaire_debut || '').replace(/\s*\([^)]*\)\s*$/, ''));
+    var src = _sourceCourteSalaireV3(f.salaire_source);
+    
+    var aConfirmer = !src && /à confirmer/i.test(String(f.salaire_source || ''));
+    cibles.push(f.titre + ' (' + (sal ? 'salaire de départ ' + _salaireSansTiret(sal) + (src ? ', ' + src : (aConfirmer ? ', chiffre à confirmer' : '')) : 'pas de chiffre de salaire assez précis') + ')');
+  });
+  return cibles.length ? 'Avec une formation en emploi, ce métier peut mener à : ' + cibles.slice(0, 2).join(' ; ') + '.' : '';
+}
+function _forcerSansFormationV3(choix, lignesParId, relevants) {
+  var refus = _refusFormationV3();
+  var acc = _idsAccessiblesSansFormationV3(refus);
+  if (!acc.length || !Array.isArray(choix)) return choix;
+  var estAcc = function (id) { return acc.indexOf(id) !== -1; };
+  var deja = choix.filter(function (c) { return c && estAcc(c.id); }).length;
+  if (deja >= 2) return choix;
+  var ids = choix.map(function (c) { return c && c.id; });
+  var ajouts = (relevants || []).filter(function (m) { return m && estAcc(m.id) && ids.indexOf(m.id) === -1 && lignesParId && lignesParId[m.id]; })
+    .slice(0, 2 - deja).map(function (m) { return { id: m.id, type: 'principal' }; });
+  if (!ajouts.length) return choix;
+  var out = choix.slice(0, 1).concat(ajouts, choix.slice(1));
+  
+  for (var i = out.length - 1; out.length > 5 && i > 0; i--) { if (!estAcc(out[i].id)) out.splice(i, 1); }
+  return out.slice(0, 5);
 }
 function _formationEnEmploiFiche(fiche) {
   var n = _normaliserTexte(String((fiche && fiche.formation) || ''));
@@ -13343,6 +13397,13 @@ function _respecterRefusFormationV3(liste) {
     var ancienne = String(m._reserve || '').split(/\s*;\s*/).filter(function (x) { return x && !/formation (longue|de plusieurs ann)/.test(x); }).join(' ; ');
     return Object.assign({}, m, { type: 'piste', _aExplorer: true, _formationRefusee: refus, _reserve: ancienne ? (ancienne + ' ; ' + raison) : raison });
   });
+  
+  var accessibles = out.filter(function (m) { return m && !m._formationRefusee; }).map(function (m) {
+    var declasse = m._reserve || m._aPreparer || m._retrograde || m._noteRelache || m._sansFicheOfficielle || m._atoutsIncertains
+      || m._niveauInferieur || m._contradiction || m._conditionRefusee || m._cadre;
+    return (m.type !== 'principal' && m._preuveMessageDistincte && !declasse) ? Object.assign({}, m, { type: 'principal', _aExplorer: false }) : m;
+  });
+  out = accessibles.concat(out.filter(function (m) { return m && m._formationRefusee; }));
   var note = null;
   if (touches && !out.some(function (m) { return m && m.type === 'principal'; })) {
     note = refus === 'aucune'
@@ -14131,7 +14192,7 @@ FORMAT : uniquement un objet JSON, premier caractère {, dernier }.`;
 ${_catalogueComplet()}
 
 CE QU'ELLE A DIT (ses messages, mot pour mot) :
-${motsUtilisateur}${blocCv}${blocQuiz}${(typeof _blocAimePlusJamaisV3 === 'function') ? _blocAimePlusJamaisV3() : ''}${(typeof _blocCadresMetierV3 === 'function') ? _blocCadresMetierV3() : ''}${blocRejet}${blocSynth}${(typeof _blocMiroirSelectionV3 === 'function') ? _blocMiroirSelectionV3() : ''}
+${motsUtilisateur}${blocCv}${blocQuiz}${(typeof _blocAimePlusJamaisV3 === 'function') ? _blocAimePlusJamaisV3() : ''}${(typeof _blocCadresMetierV3 === 'function') ? _blocCadresMetierV3() : ''}${(typeof _blocSansFormationV3 === 'function') ? _blocSansFormationV3() : ''}${blocRejet}${blocSynth}${(typeof _blocMiroirSelectionV3 === 'function') ? _blocMiroirSelectionV3() : ''}
 
 Réponds uniquement ainsi :
 {"preuves":[{"num":1,"citation":"extrait EXACT recopié de ses messages ou de son CV (OBLIGATOIRE : une preuve sans citation est retirée)","texte":"phrase complète en VOUS, ponctuée, qui se lit seule","domaine_envie":"un secteur EXACT du catalogue, SEULEMENT si cette preuve précise rapporte une envie de domaine qu'elle a exprimée elle-même — omets ce champ pour toutes les autres preuves"}],"niveau_personne": 4, "accepte_de_redescendre": false, "choix":[{"id":"identifiant-exact-du-catalogue","preuves":[1,3],"raison":"ce que ces preuves montrent pour ce métier, en une phrase","famille":"envie|meme_direction|nouveau"}],"envie_hors_base":{"libelle":"court, ex: pompier professionnel","citation":"extrait EXACT si elle a nommé un métier absent du catalogue"},"contraintes":{"revenu_plancher":4500,"revenu_plancher_citation":"extrait EXACT où elle fixe ce minimum, sinon omets tout le champ revenu_plancher","revenu_objectif":5500,"revenu_objectif_citation":"extrait EXACT où elle vise ce montant, sinon omets tout le champ revenu_objectif","revenu_reference":3800,"revenu_reference_citation":"extrait EXACT où elle donne ce chiffre comme son revenu actuel, sinon omets tout le champ revenu_reference","accepte_petite_baisse":false,"accepte_petite_baisse_citation":"extrait EXACT si elle l'a dit explicitement, sinon omets ce champ","refuse_formation_longue_sans_salaire":false,"refuse_formation_longue_sans_salaire_citation":"extrait EXACT si elle l'a dit explicitement, sinon omets ce champ"}}
@@ -15724,6 +15785,8 @@ ${_REGLE_ART32_ET_PREUVES}`;
 
     
     try { choixValides = _forcerChoixMiroirV3(choixValides, _lignesMetierParId); _vus.clear(); choixValides.forEach(c => _vus.add(c.id)); } catch (e) {}
+    
+    try { choixValides = _forcerSansFormationV3(choixValides, _lignesMetierParId, _relevantMetiers); _vus.clear(); choixValides.forEach(c => _vus.add(c.id)); } catch (e) {}
     try { _relevantMetiers.forEach(m => { if (!_vus.has(m.id)) _tracerEcart(m.id, m.titre, 'non retenu par l\'appel choix-metiers (5 places)'); }); } catch (e) {}
     
     
@@ -15877,7 +15940,8 @@ ${_REGLE_ART32_ET_PREUVES}`;
     profil_resume: (_pf.profil_personnalite && _pf.profil_personnalite.resume) || _fb.profil_resume,
     
     revele: (typeof _reveleV3 === 'function') ? _reveleV3() : null,
-    _noteFormation: _refusFormationFinal.note || ''
+    _noteFormation: _refusFormationFinal.note || '',
+    _refusFormation: (typeof _refusFormationV3 === 'function') ? _refusFormationV3() : null
   };
 
   const _verif = _corrigerVoies(_assemble);
@@ -16801,10 +16865,15 @@ function downloadRapport(){
       + `</div>`;
     
     const _varM = (typeof _htmlVariantesMetier === 'function') ? _htmlVariantesMetier(m.id, esc, false) : '';   
-    return `<div class="metier ${_princ ? 'principal' : 'piste'}"><div class="mtete">Partie 2 · Vos métiers · @@MF@@ sur @@MN@@</div><div class="mpills"><span class="pill ${_princ ? 'ideal' : 'explo'}">${_rang}</span>${_raisonRang}</div><div class="mhead"><div><h3>${esc(m.titre)}</h3><div class="msec">${esc(m.secteur||'')}</div></div></div><div class="why-card"><div class="minilabel">Pourquoi vous</div><p class="why">${why}</p></div>${m._cadre ? `<div class="reserve"><b>Dans un autre cadre :</b> ${esc(_majuscule(m._cadre))} (orientation.ch). À vérifier : les horaires et les conditions selon le lieu et l'employeur.</div>` : ''}${reserve}${notesLot3}${resteAV}${journee}${marqs}${grid}<div class="mfoot">${hzChip}${jobChip}</div>${hzLine}${srcSal}${art32}${route}${noteM}${useM}${_varM}${first}</div>`;
+    
+    const _vfTxt = (data._refusFormation === 'aucune' && !m._formationRefusee && typeof _versFormationEnEmploiV3 === 'function') ? _versFormationEnEmploiV3(m.id) : '';
+    const _vf = _vfTxt ? `<p class="body vers-formation" style="margin:12px 0 0;padding:12px 14px;border:1px solid #E8E1D6;border-radius:12px;background:#fff">${esc(_vfTxt)}</p>` : '';
+    return `<div class="metier ${_princ ? 'principal' : 'piste'}"><div class="mtete">Partie 2 · Vos métiers · @@MF@@ sur @@MN@@</div><div class="mpills"><span class="pill ${_princ ? 'ideal' : 'explo'}">${_rang}</span>${_raisonRang}</div><div class="mhead"><div><h3>${esc(m.titre)}</h3><div class="msec">${esc(m.secteur||'')}</div></div></div><div class="why-card"><div class="minilabel">Pourquoi vous</div><p class="why">${why}</p></div>${m._cadre ? `<div class="reserve"><b>Dans un autre cadre :</b> ${esc(_majuscule(m._cadre))} (orientation.ch). À vérifier : les horaires et les conditions selon le lieu et l'employeur.</div>` : ''}${reserve}${notesLot3}${resteAV}${journee}${marqs}${grid}<div class="mfoot">${hzChip}${jobChip}</div>${hzLine}${srcSal}${art32}${route}${_vf}${noteM}${useM}${_varM}${first}</div>`;
   };
   
-  const _famGroupes = _grouperFamillesMetiers(metiers);
+  
+  const _siForm = (data._refusFormation === 'aucune') ? metiers.filter(function (m) { return m && m._formationRefusee === 'aucune'; }) : [];
+  const _famGroupes = _grouperFamillesMetiers(metiers.filter(function (m) { return _siForm.indexOf(m) === -1; }));
   function _blocFamille(liste) {
     return liste.filter(isPrinc).map(metierCard).join('') + liste.filter(function(m){return !isPrinc(m);}).map(metierCard).join('');
   }
@@ -16835,7 +16904,8 @@ function downloadRapport(){
   const metiersHtml = _peuDePistes +
     _titreFamille('Votre envie, vérifiée', _envieInner) +
     _titreFamille('Dans la même direction', _blocFamille(_famGroupes.direction)) +
-    _titreFamille('Ce que vous n\'aviez pas envisagé', _nouveauInner);
+    _titreFamille('Ce que vous n\'aviez pas envisagé', _nouveauInner) +
+    (_siForm.length ? `<div class="si-formation"><div class="minilabel" style="margin:26px 0 10px;font-size:1.05rem;font-weight:700;color:var(--emerald-d)">Et si un jour vous vous formez</div><p class="body" style="margin:0 0 14px">Vous avez dit ne pas vouloir vous former maintenant, et votre rapport le respecte. Ce n\u2019est pas une porte fermée pour autant : voici où une formation pourrait vous mener, si un jour vous le souhaitez.</p></div>` + _siForm.map(metierCard).join('') : '');
   
   const noteScore = '';   
   const _noteScoreAncienne = '<p class="scorenote">Le pourcentage d\'affinité est une estimation produite par l\'analyse de votre entretien, pas une mesure. Il sert à ordonner les pistes entre elles, pas à prédire votre réussite. Deux métiers séparés de quelques points sont à considérer à égalité.</p>';
@@ -16852,7 +16922,8 @@ function downloadRapport(){
     : '';
   
   const _fichesAffichees = [];
-  [_famGroupes.envie, _famGroupes.direction, _famGroupes.nouveau].forEach(function (liste) {
+  
+  [_famGroupes.envie, _famGroupes.direction, _famGroupes.nouveau, _siForm].forEach(function (liste) {
     arrOf(liste).filter(isPrinc).concat(arrOf(liste).filter(function (m) { return !isPrinc(m); })).forEach(function (m) { _fichesAffichees.push(m); });
   });
   const comparatif = _fichesAffichees.length ? `<div class="comparatif"><h3 class="cmp-titre">Vos métiers, côte à côte</h3><div class="cmp-tete"><span>Métier</span><span>Statut</span><span>Salaire de départ</span><span>Formation</span><span>Marché</span></div>`
