@@ -3393,8 +3393,8 @@ const LEGAL = {
   email: 'contact@cynthia-orientation.ch',   
   version: '2.1',
   maj: '26 septembre 2026',
-  conf_version: '2.2',          
-  conf_maj: '19 décembre 2026',
+  conf_version: '2.3',          
+  conf_maj: '20 décembre 2026',
   cgv_version: '1.2',          
   cgv_maj: '21 novembre 2026',
   for_juridique: 'Genève, Suisse'
@@ -3492,13 +3492,13 @@ function showModal(type){
       <h4>Google Analytics, seulement si vous l'acceptez</h4>
       <p>Si vous cliquez sur « Accepter » dans le bandeau, nous utilisons aussi Google Analytics, un service de Google, pour savoir combien de personnes visitent le site, d'où elles viennent et à quelle étape du parcours elles s'arrêtent. Si vous refusez, ou tant que vous n'avez rien choisi, aucune donnée de mesure n'est envoyée via Google Analytics.</p>
       <p>Ce qui est envoyé à Google Analytics si vous acceptez : les pages vues (l'adresse du site, sans paramètres), le nom du site d'où vous venez, cinq étapes du parcours (début de l'orientation, fin de l'entretien, extrait du rapport affiché, ouverture du paiement, achat confirmé) et, pour un achat, le montant, la devise et un numéro de commande. Google Analytics reçoit aussi des informations techniques : type d'appareil et de navigateur, langue, taille de l'écran, pays approximatif. Selon Google, l'adresse IP sert à déduire ce pays approximatif et n'est pas enregistrée.</p>
-      <p>Identifiants : Google Analytics dépose sur votre appareil deux cookies qui contiennent un identifiant tiré au hasard, pour reconnaître une visite suivante : « _ga », qui reste au plus 400 jours (un peu plus de 13 mois) à compter du jour où il est déposé, sans être prolongé par vos visites suivantes, et « _ga_V18Z659DJ6 », qui reste 60 jours, durée qui repart à chaque visite. Les deux sont effacés dès que vous retirez votre accord. Le numéro de commande est lui aussi tiré au hasard : il ne contient ni votre nom ni votre adresse e-mail, mais il nous permet de retrouver le paiement correspondant chez Stripe. Notre serveur garde ce numéro, sans rien d'autre, au plus 400 jours, uniquement pour ne compter qu'une fois chaque achat. Ces identifiants sont donc pseudonymes. Nous n'envoyons jamais à Google votre prénom, votre adresse e-mail, votre CV ni ce que vous écrivez pendant l'entretien. Aucune fonction publicitaire n'est activée.</p>
+      <p>Identifiants : Google Analytics dépose sur votre appareil deux cookies qui contiennent un identifiant tiré au hasard, pour reconnaître une visite suivante : « _ga » et « _ga_V18Z659DJ6 ». Les deux expirent au plus tard 60 jours après leur dépôt, sans être prolongés par vos visites suivantes. Pour respecter cette durée, la date de leur dépôt est conservée dans le stockage local de votre navigateur. Les deux cookies et cette date sont effacés dès que vous retirez votre accord. Cookies déposés avant cette mise à jour (version 2.3) : certains peuvent conserver leur ancienne échéance, qui pouvait aller jusqu'à 400 jours après leur dépôt, jusqu'à leur expiration naturelle ou jusqu'à votre prochaine visite. Lors de cette visite, ils sont remplacés selon la règle des 60 jours si vous avez accepté Google Analytics, ou effacés si vous le refusez. Le numéro de commande est lui aussi tiré au hasard : il ne contient ni votre nom ni votre adresse e-mail, mais il nous permet de retrouver le paiement correspondant chez Stripe. Notre serveur garde ce numéro, sans rien d'autre, au plus 400 jours, uniquement pour ne compter qu'une fois chaque achat. Ces identifiants sont donc pseudonymes. Nous n'envoyons jamais à Google votre prénom, votre adresse e-mail, votre CV ni ce que vous écrivez pendant l'entretien. Aucune fonction publicitaire n'est activée.</p>
       <p>Durée : les données détaillées liées à ces identifiants sont conservées 2 mois chez Google Analytics ; les statistiques globales (des totaux) peuvent l'être plus longtemps.</p>
       <p>Transferts : Google peut traiter ces données hors de Suisse et de l'Union européenne, notamment aux États-Unis. Google indique s'appuyer pour cela sur le Data Privacy Framework entre la Suisse et les États-Unis et entre l'Union européenne et les États-Unis, et dans certains cas sur des clauses contractuelles types.</p>
       <p>Changer d'avis : le lien « Cookies », en bas de l'accueil, avant et pendant l'entretien et sur l'écran du rapport, rouvre ce choix à tout moment. Retirer votre accord arrête la mesure et efface les cookies de Google Analytics sur votre appareil ; cela ne supprime pas les données déjà envoyées. Comme elles ne contiennent ni votre nom ni votre adresse e-mail, nous ne pouvons en général pas les retrouver pour une personne précise ; Google les efface à la fin de la durée de conservation.</p>
 
       <h4>Ce qui reste sur votre appareil</h4>
-      <p>Quelques éléments techniques sont enregistrés dans la mémoire de votre navigateur (par exemple un compteur, l'historique d'une discussion métier, votre choix sur Google Analytics et, si vous l'avez accepté, des repères pour ne pas compter deux fois la même étape ou la même commande, ou le fait que vous ayez payé). Vous pouvez tout effacer à tout moment en supprimant les données de ce site dans votre navigateur.</p>
+      <p>Quelques éléments techniques sont enregistrés dans la mémoire de votre navigateur (par exemple un compteur, l'historique d'une discussion métier, votre choix sur Google Analytics et, si vous l'avez accepté, la date de dépôt de ses cookies et des repères pour ne pas compter deux fois la même étape ou la même commande, ou le fait que vous ayez payé). Vous pouvez tout effacer à tout moment en supprimant les données de ce site dans votre navigateur.</p>
 
       <h4>Transferts hors de Suisse</h4>
       <p>Les prestataires d'intelligence artificielle cités plus haut sont établis aux États-Unis. Ces transferts s'appuient sur les garanties contractuelles proposées par ces prestataires (clauses de protection des données). Si cela vous pose problème, n'utilisez pas le service.</p>
@@ -10810,6 +10810,8 @@ var GA4_ID = 'G-V18Z659DJ6';
 var _GA_CHOIX = 'cyn_ga_choix', _GA_PARCOURS = 'cyn_ga_parcours', _GA_ACHATS = 'cyn_ga_achats', _GA_CHECKOUTS = 'cyn_ga_checkouts';
 var _GA_EVENEMENTS = ['begin_orientation', 'interview_completed', 'report_preview_viewed', 'begin_checkout', 'purchase'];
 var _gaActif = false, _gaMemoire = {};
+
+var _GA_DEPOT = 'cyn_ga_depot', _GA_DUREE_S = 5184000;
 function _gaHoteProd() { return /(^|\.)cynthia-orientation\.ch$/.test(location.hostname); }
 function _gaLire(cle, local) { try { return (local ? localStorage : sessionStorage).getItem(cle); } catch (e) { return _gaMemoire[cle] || null; } }
 function _gaEcrire(cle, v, local) { try { (local ? localStorage : sessionStorage).setItem(cle, v); } catch (e) { _gaMemoire[cle] = v; } }
@@ -10824,6 +10826,27 @@ function _gaOrigine() {
     return u.protocol + '//' + u.hostname + '/';
   } catch (e) { return ''; }
 }
+function _gaEffacerCookies() {
+  try {
+    var hote = location.hostname, domaines = ['', hote, '.' + hote, '.' + hote.replace(/^www\./, '')];
+    document.cookie.split(';').forEach(function (c) {
+      var nom = c.split('=')[0].trim();
+      if (!/^_ga/.test(nom)) return;
+      domaines.forEach(function (d) { document.cookie = nom + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + (d ? '; domain=' + d : ''); });
+    });
+  } catch (e) {}
+}
+function _gaDureeRestante() {
+  var maintenant = Date.now(), depot = Number(_gaLire(_GA_DEPOT, true));
+  var cookie = /(^|;\s*)_ga=/.test(document.cookie);
+  var valide = isFinite(depot) && depot > 0 && depot <= maintenant && maintenant - depot < _GA_DUREE_S * 1000;
+  if (!cookie || !valide) {
+    if (cookie) _gaEffacerCookies();
+    depot = maintenant;
+    _gaEcrire(_GA_DEPOT, String(depot), true);
+  }
+  return Math.max(1, Math.floor((depot + _GA_DUREE_S * 1000 - maintenant) / 1000));
+}
 function _gaCharger() {
   if (_gaActif || !_gaHoteProd() || _gaChoix() !== 'oui') return;
   _gaActif = true;
@@ -10831,13 +10854,15 @@ function _gaCharger() {
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
   gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });
+  
+  var duree = _gaDureeRestante();
+  gtag('set', { cookie_expires: duree, cookie_update: false });
+  gtag('consent', 'update', { analytics_storage: 'granted' });
   gtag('js', new Date());
   
-  var champs = { page_location: _gaAdresse(), page_referrer: _gaOrigine(), page_title: 'Cynth.IA', cookie_expires: 60 * 24 * 3600 };
+  var champs = { page_location: _gaAdresse(), page_referrer: _gaOrigine(), page_title: 'Cynth.IA', cookie_expires: duree, cookie_update: false };
   gtag('set', champs);
   gtag('config', GA4_ID, Object.assign({ allow_google_signals: false, allow_ad_personalization_signals: false }, champs));
-  
-  gtag('consent', 'update', { analytics_storage: 'granted' });
   if (!document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) {
     var sc = document.createElement('script');
     sc.async = true;
@@ -10849,14 +10874,8 @@ function _gaCouper() {
   window['ga-disable-' + GA4_ID] = true;
   if (_gaActif && typeof window.gtag === 'function') { try { gtag('consent', 'update', { analytics_storage: 'denied' }); } catch (e) {} }
   _gaActif = false;
-  try {
-    var hote = location.hostname, domaines = ['', hote, '.' + hote, '.' + hote.replace(/^www\./, '')];
-    document.cookie.split(';').forEach(function (c) {
-      var nom = c.split('=')[0].trim();
-      if (!/^_ga/.test(nom)) return;
-      domaines.forEach(function (d) { document.cookie = nom + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + (d ? '; domain=' + d : ''); });
-    });
-  } catch (e) {}
+  _gaEffacerCookies();
+  _gaEffacer(_GA_DEPOT, true);   
 }
 function _gaEvt(nom, params) {
   try {
