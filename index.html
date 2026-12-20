@@ -1603,6 +1603,20 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 @media(hover:none) and (pointer:coarse){
   input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea,select{font-size:16px !important;}
 }
+
+.cyn-cookies{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;justify-content:center;padding:12px;pointer-events:none}
+.cyn-cookies[hidden]{display:none}
+.cyn-cookies-boite{pointer-events:auto;max-width:560px;width:100%;box-sizing:border-box;background:#fff;color:#14201c;border:1px solid rgba(20,32,28,.14);border-radius:14px;box-shadow:0 8px 28px rgba(14,42,36,.16);padding:16px 18px;font-size:14px;line-height:1.55}
+.cyn-cookies-texte{margin:0}
+.cyn-cookies-texte a{color:#12876A;text-decoration:underline}
+.cyn-cookies-etat{margin:6px 0 0;font-size:13px;color:#5b6b66}
+.cyn-cookies-etat:empty{display:none}
+.cyn-cookies-btns{display:flex;gap:10px;margin-top:12px}
+.cyn-cookies-btn{flex:1;min-height:44px;font:inherit;font-weight:600;border:1px solid rgba(20,32,28,.28);border-radius:11px;background:#fff;color:#14201c;cursor:pointer}
+.cyn-cookies-btn:focus-visible{outline:2px solid #12876A;outline-offset:2px}
+.cyn-cookies-lien{color:inherit;text-decoration:underline;cursor:pointer}
+.chat-cookies{text-align:center;font-size:11.5px;color:var(--c-muted);margin-top:4px}
+@media(hover:none) and (pointer:coarse){.cyn-cookies-boite{font-size:15px}.cyn-cookies button{font-size:16px}}
 </style>
 
 
@@ -2305,7 +2319,7 @@ textarea.chat-input{
         <details><summary>Elle regarde vos réponses en face</summary><p>Votre entourage vous encourage, c'est normal. Cynthia, elle, regarde vos réponses en face. Si une piste ne tient pas, elle le dit maintenant. Pas dans deux ans.</p></details>
         <details><summary>Pourquoi pas une IA généraliste&nbsp;?</summary><p>Une IA généraliste répond de mémoire : elle peut vous donner un salaire ou une formation sans source. Cynthia, elle, ne peut pas inventer un métier qui n'existe pas. Chaque piste vient d'une base de fiches suisses vérifiées à l'avance, avec un vrai salaire, une vraie source et sa date, et la voie suisse pour y arriver (CFC, AFP, brevet fédéral). Le choix se fait dans cette base, jamais au hasard, et le rapport est contrôlé avant de vous être livré.</p></details>
         <details><summary>Elle ne remplace pas un conseiller agréé</summary><p>Ni viamia, ni l'ORP, ni un bilan de compétences. Elle vous prépare à ces rendez-vous-là, avec déjà vos mots pour ce que vous savez faire et ce que vous cherchez.</p></details>
-        <details><summary>Confidentiel</summary><p>Ce que vous écrivez sert à votre rapport, pas à entraîner une IA. <a class="ac-link" href="confidentialite.html">Confidentialité · nLPD &amp; RGPD</a></p></details>
+        <details><summary>Confidentiel</summary><p>Ce que vous écrivez sert à votre rapport, pas à entraîner une IA. <a class="ac-link" href="confidentialite.html">Confidentialité et cookies</a></p></details>
       </div>
     </div>
   </div></section>
@@ -2339,11 +2353,11 @@ textarea.chat-input{
       </div>
       <div class="ac-fcol" role="navigation" aria-label="Cynthia"><h3>Cynthia</h3><a role="button" tabindex="0" onclick="gp('preappel');_introBoussole()" onkeydown="if(event.key==='Enter'){gp('preappel');_introBoussole()}">Commencer l'entretien</a><a role="button" tabindex="0" onclick="document.getElementById('lp-rapport').scrollIntoView({behavior:'smooth'})" onkeydown="if(event.key==='Enter')document.getElementById('lp-rapport').scrollIntoView({behavior:'smooth'})">Le rapport</a><a role="button" tabindex="0" onclick="document.getElementById('lp-offre').scrollIntoView({behavior:'smooth'})" onkeydown="if(event.key==='Enter')document.getElementById('lp-offre').scrollIntoView({behavior:'smooth'})">Prix</a><a href="histoire.html">Notre histoire</a></div>
       <div class="ac-fcol" role="navigation" aria-label="Ressources"><h3>Ressources</h3><a href="ressources.html">Ressources et sources</a><a href="pour-les-coachs.html">Vous êtes coach&nbsp;?</a></div>
-      <div class="ac-fcol" role="navigation" aria-label="Informations"><h3>Informations</h3><a href="confidentialite.html">Confidentialité · nLPD &amp; RGPD</a><a href="cgu.html">Conditions d'utilisation</a><a href="cgv.html">Conditions de vente</a><a href="contact.html">Contact</a></div>
+      <div class="ac-fcol" role="navigation" aria-label="Informations"><h3>Informations</h3><a href="confidentialite.html">Confidentialité et cookies</a><a href="#" onclick="_gaRouvrir();return false">Cookies</a><a href="cgu.html">Conditions d'utilisation</a><a href="cgv.html">Conditions de vente</a><a href="contact.html">Contact</a></div>
     </div>
     <div class="ac-fbas">
       <span>© 2026 Cynth.IA · Genève, Suisse</span>
-      <span class="ac-fbadge"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Confidentiel · nLPD &amp; RGPD</span>
+      <span class="ac-fbadge"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Confidentiel · Google Analytics uniquement avec votre accord</span>
       <span class="ac-fsoc"><a href="https://www.linkedin.com/company/cynthia-ia/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.facebook.com/profile.php?id=61596712107801" target="_blank" rel="noopener">Facebook</a><a href="mailto:contact@cynthia-orientation.ch">contact@cynthia-orientation.ch</a></span>
     </div>
   </div></footer>
@@ -2459,7 +2473,7 @@ textarea.chat-input{
       </div>
       <div class="pa-guarantees">
         
-        <div class="pg"><span class="pgc">✓</span>Confidentiel · nLPD &amp; RGPD</div>
+        <div class="pg"><span class="pgc">✓</span>Confidentiel · Google Analytics uniquement avec votre accord</div>
         <div class="pg" id="pa-badge-prix"><span class="pgc">✓</span>Entretien gratuit</div>
         
         <div class="pg"><span class="pgc">✓</span>20 min, parfois plus</div>
@@ -2474,6 +2488,7 @@ textarea.chat-input{
         et notre
         <a style="color:var(--c-emerald-d);text-decoration:underline;cursor:pointer;" href="confidentialite.html" onclick="event.preventDefault();showModal('confidentialite')">politique de confidentialité</a>.
       </p>
+      <p style="margin-top:6px;font-size:11.5px;color:var(--c-muted);text-align:center;"><a href="#" class="cyn-cookies-lien" onclick="_gaRouvrir();return false">Cookies</a></p>
     </div>
   </div>
 </div>
@@ -2743,6 +2758,7 @@ textarea.chat-input{
           <button class="chat-send" id="chat-send-btn" onclick="sendChatMsg()" title="Envoyer">↑</button>
         </div>
         <div class="chat-hint">Entrée pour envoyer · Maj+Entrée pour aller à la ligne</div>
+        <div class="chat-cookies"><a href="#" class="cyn-cookies-lien" onclick="_gaRouvrir();return false">Cookies</a></div>
         
         <div id="chat-ai-notice" style="display:none;align-items:center;gap:8px;background:var(--c-coral-soft);border:1px solid transparent;border-radius:10px;padding:10px 14px;margin-top:8px;font-size:12px;color:#C6402F;">
           <span>⚡</span>
@@ -2865,7 +2881,17 @@ textarea.chat-input{
       <div style="text-align:center;margin-top:18px;">
         <a href="retour.html" target="_blank" rel="noopener" style="font-size:13px;color:var(--c-muted);text-decoration:underline;">Donner mon avis (2 min) →</a>
       </div>
+      <div style="text-align:center;margin-top:8px;font-size:12px;color:var(--c-muted);"><a href="#" class="cyn-cookies-lien" onclick="_gaRouvrir();return false">Cookies</a></div>
     </div>
+  </div>
+</div>
+
+
+<div id="cyn-cookies" class="cyn-cookies" role="dialog" aria-label="Mesure d'audience" hidden>
+  <div class="cyn-cookies-boite">
+    <p class="cyn-cookies-texte">Nous aimerions mesurer, avec Google Analytics, comment les visiteurs utilisent le site, pour l'améliorer. Rien de ce que vous écrivez à Cynthia n'est envoyé à Google. <a href="confidentialite.html">En savoir plus</a></p>
+    <p class="cyn-cookies-etat" id="cyn-cookies-etat"></p>
+    <div class="cyn-cookies-btns"><button type="button" class="cyn-cookies-btn" onclick="_gaRefuser()">Refuser</button><button type="button" class="cyn-cookies-btn" onclick="_gaAccepter()">Accepter</button></div>
   </div>
 </div>
 
@@ -3070,6 +3096,7 @@ document.querySelectorAll('.bc,.tc,.prob-row').forEach(el=>{
 const pageOrder=['landing','preappel','questionnaire','chat','confirm'];
 const pageNavIdx={'landing':0,'preappel':1,'questionnaire':2,'chat':3,'confirm':4};
 function gp(name){
+  if(name==='landing'){ try { _gaFinParcours(); } catch(e){} }   
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
   document.getElementById('page-'+name).classList.add('on');
   const navIdx=pageNavIdx[name]??pageOrder.indexOf(name);
@@ -3366,6 +3393,8 @@ const LEGAL = {
   email: 'contact@cynthia-orientation.ch',   
   version: '2.1',
   maj: '26 septembre 2026',
+  conf_version: '2.2',          
+  conf_maj: '19 décembre 2026',
   cgv_version: '1.2',          
   cgv_maj: '21 novembre 2026',
   for_juridique: 'Genève, Suisse'
@@ -3447,7 +3476,8 @@ function showModal(type){
 
       <h4>Ce que nous ne faisons pas</h4>
       <p>• Nous ne vendons jamais vos données<br>
-      • Aucune publicité, aucun traceur publicitaire, aucun outil de mesure d'audience<br>
+      • Aucune publicité, aucun traceur publicitaire<br>
+      • Aucun outil de mesure d'audience sans votre accord (voir « Google Analytics, seulement si vous l'acceptez » plus bas)<br>
       • Nous ne constituons aucun fichier de vos entretiens</p>
 
       <h4>Combien de temps c'est gardé</h4>
@@ -3455,15 +3485,23 @@ function showModal(type){
       <p>Deux exceptions, avec votre accord explicite à chaque fois : si vous laissez votre email pour être recontacté 3 puis 6 mois après votre rapport, cette adresse et les dates de relance sont conservées <strong>213 jours</strong> puis supprimées automatiquement, que la relance ait eu lieu ou non. Si vous répondez à notre questionnaire de test, vos réponses sont conservées <strong>182 jours</strong> puis supprimées automatiquement. Seule exception : si vous acceptez explicitement que votre retour soit cité publiquement, cette citation précise (et elle seule, jamais le reste du questionnaire) est conservée à part, tant que vous ne demandez pas son retrait par email.</p>
       <p>Les notes de clarté que nous vous demandons avant l'entretien, après votre rapport, et dans la relance à 3 mois (voir ci-dessous) sont conservées <strong>3 ans</strong>, sous forme de nombres agrégés : c'est une mesure de preuve dans la durée, pas une donnée qu'il faudrait effacer, puisqu'elle ne peut être reliée à personne une fois votre onglet fermé.</p>
 
-      <h4>La seule chose que nous comptons</h4>
-      <p>Nous enregistrons des totaux anonymes pour savoir si le service fonctionne : combien de visites le site a reçues et d'où elles viennent (seulement le nom du site d'où vous venez, par exemple LinkedIn ou Google, jamais la page précise), combien de personnes ont atteint chaque étape du parcours (par exemple le questionnaire ou le premier message), combien de conversations ont démarré dans la journée, combien sont allées jusqu'au bout, combien de rapports ont été produits, et en combien de temps. Ce sont des nombres, rien d'autre. Aucun identifiant, aucun cookie de mesure, aucun mot de votre conversation, aucune adresse IP conservée. Il nous est donc impossible de savoir qui a fait quoi, ni de relier deux visites entre elles. Nous saurons « douze rapports aujourd'hui », jamais « le vôtre ».</p>
+      <h4>Nos compteurs anonymes</h4>
+      <p>Nous enregistrons des totaux anonymes pour savoir si le service fonctionne : combien de visites le site a reçues et d'où elles viennent (seulement le nom du site d'où vous venez, par exemple LinkedIn ou Google, jamais la page précise), combien de personnes ont atteint chaque étape du parcours (par exemple le questionnaire ou le premier message), combien de conversations ont démarré dans la journée, combien sont allées jusqu'au bout, combien de rapports ont été produits, et en combien de temps. Ce sont des nombres, rien d'autre. Ces totaux ne contiennent aucun identifiant, aucun cookie de mesure, aucun mot de votre conversation, aucune adresse IP conservée. Avec eux, il nous est impossible de savoir qui a fait quoi, ni de relier deux visites entre elles. Nous saurons « douze rapports aujourd'hui », jamais « le vôtre ».</p>
       <p>Une exception ciblée, à ce principe : avant l'entretien, puis une fois votre rapport ouvert, nous vous demandons sur dix à quel point vous voyez clair sur votre direction professionnelle. Pour savoir si ça progresse entre les deux, ces deux notes précises portent un identifiant tiré au hasard, sans lien avec vous : pas votre prénom, pas votre email, pas la référence de votre rapport. Il sert uniquement à savoir que les deux notes viennent de la même visite, et il disparaît avec votre onglet. La question posée dans la relance à 3 mois, elle, n'est reliée à rien du tout : c'est volontaire, pour rester la mesure la plus honnête des trois.</p>
 
+      <h4>Google Analytics, seulement si vous l'acceptez</h4>
+      <p>Si vous cliquez sur « Accepter » dans le bandeau, nous utilisons aussi Google Analytics, un service de Google, pour savoir combien de personnes visitent le site, d'où elles viennent et à quelle étape du parcours elles s'arrêtent. Si vous refusez, ou tant que vous n'avez rien choisi, aucune donnée de mesure n'est envoyée via Google Analytics.</p>
+      <p>Ce qui est envoyé à Google Analytics si vous acceptez : les pages vues (l'adresse du site, sans paramètres), le nom du site d'où vous venez, cinq étapes du parcours (début de l'orientation, fin de l'entretien, extrait du rapport affiché, ouverture du paiement, achat confirmé) et, pour un achat, le montant, la devise et un numéro de commande. Google Analytics reçoit aussi des informations techniques : type d'appareil et de navigateur, langue, taille de l'écran, pays approximatif. Selon Google, l'adresse IP sert à déduire ce pays approximatif et n'est pas enregistrée.</p>
+      <p>Identifiants : Google Analytics dépose sur votre appareil deux cookies qui contiennent un identifiant tiré au hasard, pour reconnaître une visite suivante : « _ga », qui reste au plus 400 jours (un peu plus de 13 mois) à compter du jour où il est déposé, sans être prolongé par vos visites suivantes, et « _ga_V18Z659DJ6 », qui reste 60 jours, durée qui repart à chaque visite. Les deux sont effacés dès que vous retirez votre accord. Le numéro de commande est lui aussi tiré au hasard : il ne contient ni votre nom ni votre adresse e-mail, mais il nous permet de retrouver le paiement correspondant chez Stripe. Notre serveur garde ce numéro, sans rien d'autre, au plus 400 jours, uniquement pour ne compter qu'une fois chaque achat. Ces identifiants sont donc pseudonymes. Nous n'envoyons jamais à Google votre prénom, votre adresse e-mail, votre CV ni ce que vous écrivez pendant l'entretien. Aucune fonction publicitaire n'est activée.</p>
+      <p>Durée : les données détaillées liées à ces identifiants sont conservées 2 mois chez Google Analytics ; les statistiques globales (des totaux) peuvent l'être plus longtemps.</p>
+      <p>Transferts : Google peut traiter ces données hors de Suisse et de l'Union européenne, notamment aux États-Unis. Google indique s'appuyer pour cela sur le Data Privacy Framework entre la Suisse et les États-Unis et entre l'Union européenne et les États-Unis, et dans certains cas sur des clauses contractuelles types.</p>
+      <p>Changer d'avis : le lien « Cookies », en bas de l'accueil, avant et pendant l'entretien et sur l'écran du rapport, rouvre ce choix à tout moment. Retirer votre accord arrête la mesure et efface les cookies de Google Analytics sur votre appareil ; cela ne supprime pas les données déjà envoyées. Comme elles ne contiennent ni votre nom ni votre adresse e-mail, nous ne pouvons en général pas les retrouver pour une personne précise ; Google les efface à la fin de la durée de conservation.</p>
+
       <h4>Ce qui reste sur votre appareil</h4>
-      <p>Quelques éléments techniques sont enregistrés dans la mémoire de votre navigateur (par exemple un compteur, l'historique d'une discussion métier, ou le fait que vous ayez payé). Vous pouvez tout effacer à tout moment en supprimant les données de ce site dans votre navigateur.</p>
+      <p>Quelques éléments techniques sont enregistrés dans la mémoire de votre navigateur (par exemple un compteur, l'historique d'une discussion métier, votre choix sur Google Analytics et, si vous l'avez accepté, des repères pour ne pas compter deux fois la même étape ou la même commande, ou le fait que vous ayez payé). Vous pouvez tout effacer à tout moment en supprimant les données de ce site dans votre navigateur.</p>
 
       <h4>Transferts hors de Suisse</h4>
-      <p>Les services ci-dessus sont établis aux États-Unis. Ces transferts s'appuient sur les garanties contractuelles proposées par ces prestataires (clauses de protection des données). Si cela vous pose problème, n'utilisez pas le service.</p>
+      <p>Les prestataires d'intelligence artificielle cités plus haut sont établis aux États-Unis. Ces transferts s'appuient sur les garanties contractuelles proposées par ces prestataires (clauses de protection des données). Si cela vous pose problème, n'utilisez pas le service.</p>
 
       <h4>Autres services techniques</h4>
       <p>Les polices d'écriture (Google Fonts) et certaines bibliothèques d'affichage sont chargées depuis des serveurs externes, qui reçoivent votre adresse IP. Si vous payez, le paiement est traité par Stripe, qui gère lui-même vos données bancaires : nous ne voyons jamais votre numéro de carte.</p>
@@ -3475,7 +3513,7 @@ function showModal(type){
       <h4>Âge minimum</h4>
       <p>Le service est destiné aux personnes de 16 ans et plus.</p>
 
-      <div class="legal-date">Version ${LEGAL.version} du ${LEGAL.maj}. Nous mettrons ce texte à jour si nos outils changent.</div>`,
+      <div class="legal-date">Version ${LEGAL.conf_version} du ${LEGAL.conf_maj}. Nous mettrons ce texte à jour si nos outils changent.</div>`,
     
     cgv:`
       <div class="modal-tag">📄 Vente</div>
@@ -10768,6 +10806,147 @@ function _compterVisite() {
 }
 document.addEventListener('DOMContentLoaded', _compterVisite);
 
+var GA4_ID = 'G-V18Z659DJ6';
+var _GA_CHOIX = 'cyn_ga_choix', _GA_PARCOURS = 'cyn_ga_parcours', _GA_ACHATS = 'cyn_ga_achats', _GA_CHECKOUTS = 'cyn_ga_checkouts';
+var _GA_EVENEMENTS = ['begin_orientation', 'interview_completed', 'report_preview_viewed', 'begin_checkout', 'purchase'];
+var _gaActif = false, _gaMemoire = {};
+function _gaHoteProd() { return /(^|\.)cynthia-orientation\.ch$/.test(location.hostname); }
+function _gaLire(cle, local) { try { return (local ? localStorage : sessionStorage).getItem(cle); } catch (e) { return _gaMemoire[cle] || null; } }
+function _gaEcrire(cle, v, local) { try { (local ? localStorage : sessionStorage).setItem(cle, v); } catch (e) { _gaMemoire[cle] = v; } }
+function _gaEffacer(cle, local) { try { (local ? localStorage : sessionStorage).removeItem(cle); } catch (e) {} delete _gaMemoire[cle]; }
+function _gaChoix() { return _gaLire(_GA_CHOIX, true); }
+function _gaAdresse() { return location.origin + location.pathname; }
+function _gaOrigine() {
+  try {
+    if (!document.referrer) return '';
+    var u = new URL(document.referrer);
+    if (u.hostname === location.hostname) return '';
+    return u.protocol + '//' + u.hostname + '/';
+  } catch (e) { return ''; }
+}
+function _gaCharger() {
+  if (_gaActif || !_gaHoteProd() || _gaChoix() !== 'oui') return;
+  _gaActif = true;
+  window['ga-disable-' + GA4_ID] = false;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });
+  gtag('js', new Date());
+  
+  var champs = { page_location: _gaAdresse(), page_referrer: _gaOrigine(), page_title: 'Cynth.IA', cookie_expires: 60 * 24 * 3600 };
+  gtag('set', champs);
+  gtag('config', GA4_ID, Object.assign({ allow_google_signals: false, allow_ad_personalization_signals: false }, champs));
+  
+  gtag('consent', 'update', { analytics_storage: 'granted' });
+  if (!document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) {
+    var sc = document.createElement('script');
+    sc.async = true;
+    sc.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA4_ID;
+    document.head.appendChild(sc);
+  }
+}
+function _gaCouper() {
+  window['ga-disable-' + GA4_ID] = true;
+  if (_gaActif && typeof window.gtag === 'function') { try { gtag('consent', 'update', { analytics_storage: 'denied' }); } catch (e) {} }
+  _gaActif = false;
+  try {
+    var hote = location.hostname, domaines = ['', hote, '.' + hote, '.' + hote.replace(/^www\./, '')];
+    document.cookie.split(';').forEach(function (c) {
+      var nom = c.split('=')[0].trim();
+      if (!/^_ga/.test(nom)) return;
+      domaines.forEach(function (d) { document.cookie = nom + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + (d ? '; domain=' + d : ''); });
+    });
+  } catch (e) {}
+}
+function _gaEvt(nom, params) {
+  try {
+    if (_GA_EVENEMENTS.indexOf(nom) === -1) return false;
+    if (!_gaActif) _gaCharger();
+    if (!_gaActif || window['ga-disable-' + GA4_ID] === true) return false;
+    var p = {};
+    if (nom === 'purchase' && params) { p.transaction_id = params.transaction_id; p.value = params.value; p.currency = params.currency; }
+    if (params && typeof params.event_callback === 'function') { p.event_callback = params.event_callback; p.event_timeout = 800; }
+    gtag('event', nom, p);
+    return true;
+  } catch (e) { return false; }
+}
+function _gaParcours() { try { return JSON.parse(_gaLire(_GA_PARCOURS) || 'null'); } catch (e) { return null; } }
+function _gaDebutParcours() { if (!_gaParcours()) _gaEcrire(_GA_PARCOURS, JSON.stringify({ faits: {} })); }
+function _gaFinParcours() { _gaEffacer(_GA_PARCOURS); }
+function _gaEvtParcours(nom) {
+  try {
+    if (!_gaActif && _gaChoix() !== 'oui') return;
+    var p = _gaParcours() || { faits: {} };
+    if (p.faits[nom]) return;
+    if (_gaEvt(nom)) { p.faits[nom] = 1; _gaEcrire(_GA_PARCOURS, JSON.stringify(p)); }
+  } catch (e) {}
+}
+function _gaObserverApercu(zone) {
+  try {
+    if (!zone || (!_gaActif && _gaChoix() !== 'oui')) return;
+    if (typeof IntersectionObserver !== 'function') { _gaEvtParcours('report_preview_viewed'); return; }
+    var io = new IntersectionObserver(function (entrees) {
+      if (entrees.some(function (en) { return en.isIntersecting; })) { io.disconnect(); _gaEvtParcours('report_preview_viewed'); }
+    }, { threshold: 0.5 });
+    io.observe(zone);
+  } catch (e) {}
+}
+
+function _gaEvtCheckout(idSession, ensuite) {
+  var fait = false;
+  function suite() { if (!fait) { fait = true; ensuite(); } }
+  try {
+    var vus = JSON.parse(_gaLire(_GA_CHECKOUTS) || '[]');
+    var cle = String(idSession || '');
+    if (!cle || vus.indexOf(cle) !== -1 || !_gaEvt('begin_checkout', { event_callback: suite })) { suite(); return; }
+    vus.push(cle);
+    _gaEcrire(_GA_CHECKOUTS, JSON.stringify(vus.slice(-10)));
+    setTimeout(suite, 900);
+  } catch (e) { suite(); }
+}
+function _gaAchat(data) {
+  try {
+    if (!data || data.paid !== true || data.carte !== true || data.achat_ga !== true) return;   
+    var commande = String(data.commande || '');
+    if (!/^CYN-[0-9a-f]{24}$/.test(commande)) return;
+    var montant = Number(data.montant_centimes);
+    if (!isFinite(montant) || montant <= 0) return;
+    var devise = String(data.devise || '').toUpperCase();
+    if (!/^[A-Z]{3}$/.test(devise)) return;
+    var faits = JSON.parse(_gaLire(_GA_ACHATS, true) || '[]');
+    if (faits.indexOf(commande) !== -1) return;
+    if (_gaEvt('purchase', { transaction_id: commande, value: Math.round(montant) / 100, currency: devise })) {
+      faits.push(commande);
+      _gaEcrire(_GA_ACHATS, JSON.stringify(faits.slice(-20)), true);
+    }
+  } catch (e) {}
+}
+function _gaMontrerBandeau(rouvert) {
+  var b = document.getElementById('cyn-cookies');
+  if (!b) return;
+  var etat = document.getElementById('cyn-cookies-etat'), c = _gaChoix();
+  if (etat) etat.textContent = (rouvert && c) ? (c === 'oui' ? 'Votre choix actuel : accepté.' : 'Votre choix actuel : refusé.') : '';
+  b.hidden = false;
+}
+function _gaCacherBandeau() { var b = document.getElementById('cyn-cookies'); if (b) b.hidden = true; }
+function _gaAccepter() { _gaEcrire(_GA_CHOIX, 'oui', true); _gaCacherBandeau(); _gaCharger(); }
+function _gaRefuser() { _gaEcrire(_GA_CHOIX, 'non', true); _gaCacherBandeau(); _gaCouper(); }
+function _gaRouvrir() {
+  _gaMontrerBandeau(true);
+  try { var b = document.querySelector('#cyn-cookies button'); if (b) b.focus(); } catch (e) {}
+}
+function _gaDemarrer() {
+  try {
+    if (!_gaHoteProd()) return;
+    var c = _gaChoix();
+    if (c === 'oui') _gaCharger();
+    else if (c === 'non') window['ga-disable-' + GA4_ID] = true;
+    else _gaMontrerBandeau(false);
+  } catch (e) {}
+}
+document.addEventListener('DOMContentLoaded', _gaDemarrer);
+
+
 
 
 function _txt(v) {
@@ -10856,6 +11035,7 @@ function _afficherApercu() {
     if (!h) return;
     zone.innerHTML = h;
     zone.classList.add('conf-report--apercu');
+    _gaObserverApercu(zone);   
   } catch (e) {  }
 }
 
@@ -11179,6 +11359,7 @@ function _introDejaVue() {
 }
 function _introBoussole() {
   try { _compterEtape('clic_commencer'); } catch (e) {}   
+  try { _gaDebutParcours(); _gaEvtParcours('begin_orientation'); } catch (e) {}   
   try {
     const el = document.getElementById('bq-intro');
     if (!el || _introDejaVue()) return;
@@ -15411,6 +15592,7 @@ function _enregistrerTiming(label, tDebut, provider, issue) {
 
 async function generateOrientationReport() {
   if (!chatHistory || chatHistory.length < 2) throw new Error('no-history');
+  try { _gaEvtParcours('interview_completed'); } catch (e) {}   
   
   window._cynthTimings = [];
   _traceRapport = _nouvelleTraceRapport();   
@@ -18288,7 +18470,8 @@ async function startStripeCheckout() {
     
     _stashReport();
     
-    window.location.href = data.url;
+    
+    _gaEvtCheckout(data.sessionId || data.url, function () { window.location.href = data.url; });
   } catch (e) {
     console.warn('Stripe checkout error:', e.message);
     if (btn) { btn.disabled = false; btn.textContent = `📄 Télécharger le rapport complet — ${STRIPE_PRODUCT_PRICE} CHF`; }
@@ -18327,7 +18510,8 @@ async function checkStripeReturn() {
     if (!GROQ_PROXY_URL || GROQ_PROXY_URL.includes('VOTRE_SUBDOMAIN')) {
       throw new Error('Proxy non configuré');
     }
-    const verifyUrl = GROQ_PROXY_URL.replace(/\/?$/, '') + '/verify-session?id=' + encodeURIComponent(sessionId);
+    
+    const verifyUrl = GROQ_PROXY_URL.replace(/\/?$/, '') + '/verify-session?id=' + encodeURIComponent(sessionId) + (_gaHoteProd() && _gaChoix() === 'oui' ? '&ga=1' : '');
     const resp = await fetch(verifyUrl);
     if (!resp.ok) throw new Error('verify-' + resp.status);
     const data = await resp.json();
@@ -18341,6 +18525,7 @@ async function checkStripeReturn() {
       
       
       try { _compter('paiement'); } catch (e) {}
+      try { _gaAchat(data); } catch (e) {}   
       const _ok = _restoreReport();
 
       const btnDl = document.getElementById('btn-download-rapport');
