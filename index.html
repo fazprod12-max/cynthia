@@ -5067,6 +5067,9 @@ function _texteRepliGuichetFrontalier() {
   return 'Vous travaillez en Suisse en tant que frontalier·ère : nous n\'avons pas encore de guichet d\'orientation vérifié pour votre situation précise. Le plus fiable aujourd\'hui : <a href="https://www.orientation.ch" target="_blank" rel="noopener">orientation.ch</a> (portail suisse officiel), et le service d\'orientation professionnelle de votre pays de résidence.';
 }
 
+function _texteRepliGuichetCanton() {
+  return 'Votre canton n\'est pas connu : nous ne savons pas quel guichet est le vôtre. Les guichets d\'orientation de Genève, Vaud, Valais, Fribourg, Neuchâtel et du Jura sont tous sur notre page <a href="https://cynthia-orientation.ch/ressources.html" target="_blank" rel="noopener">Ressources</a>. C\'est le premier rendez-vous à prendre pour vérifier une piste.';
+}
 function _garantirRessourcesMinimales(data) {
   if (!data || typeof data !== 'object') return data;
   try {
@@ -5078,6 +5081,8 @@ function _garantirRessourcesMinimales(data) {
       var r = _ressourceParId(id);
       if (r && r.verifie) idsMinimum.push(id);
     });
+    
+    if (!guichet && !_estFrontalier() && !_cantonDeLaPersonne()) data._repliGuichetTexte = _texteRepliGuichetCanton();
     if (!idsMinimum.length) return data;
 
     if (!data.ressources_utiles || typeof data.ressources_utiles !== 'object') data.ressources_utiles = {};
@@ -5144,7 +5149,8 @@ var _PHRASE_GUICHET_FRONTALIER = 'Dès la fin de votre contrat, inscrivez-vous a
 
 
 
-var _ABREV_PAS_FIN_PHRASE = ['max', 'min'];
+
+var _ABREV_PAS_FIN_PHRASE = ['max', 'min', 'art', 'env'];
 function _decouperPhrases(txt) {
   var out = [];
   var buf = '';
@@ -5633,13 +5639,14 @@ function _candidatsPermisDabord(liste) {
   if (!Array.isArray(liste)) return liste;
   var sansAncien = liste;
   try { sansAncien = _exclureAncienMetierV3(liste); } catch (e) {}
+  try { sansAncien = _appliquerAccesV3(sansAncien); } catch (e) {}
   var permis = sansAncien;
   try { permis = _exclureMetiersCommerciaux(_exclureSanteSansPreuveDomaine(sansAncien, liste)); } catch (e) {}
   return permis.concat(sansAncien.filter(function (m) { return permis.indexOf(m) === -1; }));
 }
 function _finaliserEntonnoir(finale, candidates, metiersRetenus, contraintes) {
   
-  var f = _relacherFiltresDomaine(finale, _exclureAncienMetierV3(candidates), metiersRetenus, contraintes);
+  var f = _relacherFiltresDomaine(_appliquerAccesV3(finale), _appliquerAccesV3(_exclureAncienMetierV3(candidates)), metiersRetenus, contraintes);
   f = _exigerFicheOfficielle(f);
   f = _marquerAPreparer(f);
   f = _composerPistesB12(f);
@@ -5651,18 +5658,25 @@ var _THEMES_MESSAGES_B6 = [
   { nom: 'expliquer, transmettre, former', motifs: ['expliqu', 'nouveaut', 'transmett', 'enseign', 'apprendre a', 'former des', 'former les'], ids: ['formateur-adultes'] },
   
   { nom: 'être consulté pour ses connaissances, conseiller sans vendre', motifs: ['consult', 'connaissanc', 'expertise'], ids: ['assurances-sociales'] },
-  { nom: 'la relation client et la confiance', motifs: ['satisf', 'revienn', 'fidel', 'ecoute', 'transparen', 'confiance'], ids: ['receptionniste', 'agent-relation-client'] }
+  
+  { nom: 'la relation client et la confiance', motifs: ['satisf', 'revienn', 'fidel', 'ecoute', 'transparen', 'confiance'],
+    contexte: ['client', 'clientele', 'visiteur', 'usager', 'accueil', 'guichet', 'reception', 'boutique', 'magasin'],
+    exclut: ['colleg', 'equipe', 'proche', 'famille', 'cousin', 'copain', 'copine'], ids: ['receptionniste', 'agent-relation-client'] }
 ];
 function _candidatsDepuisMessages(choix, preuves) {
   var deja = {}; (choix || []).forEach(function (c) { if (c && (c.id || c.identifiant)) deja[c.id || c.identifiant] = c; });
   var out = [];
   if (!preuves || !preuves.size) return out;
   var venteRefusee = false; try { venteRefusee = _rejetVenteDit(); } catch (e) {}
+  var parcours = ''; try { parcours = _hayParcoursAccesV3(); } catch (e) {}
+  preuves.forEach(function (p) { if (p) parcours += ' ' + _normaliserTexte(p.citation) + ' '; });
   _THEMES_MESSAGES_B6.forEach(function (th) {
     var nums = [];
     preuves.forEach(function (p, n) {
       if (!p || p.origine !== 'messages') return;
       var c = _normaliserTexte(p.citation);
+      if (th.contexte && !th.contexte.some(function (m) { return parcours.indexOf(' ' + m) !== -1; })) return;
+      if (th.exclut && th.exclut.some(function (m) { return c.indexOf(m) !== -1; })) return;
       if (th.motifs.some(function (m) { return c.indexOf(m) !== -1; })) nums.push(n);
     });
     if (!nums.length) return;
@@ -6221,6 +6235,26 @@ function _retirerMetiersHorsPistes(data) {
   return data;
 }
 
+function _nommerMetierPlan(plan, pistes) {
+  if (!plan || typeof plan !== 'object' || !pistes || !pistes.length) return plan;
+  var titre = function (m) { return String(m.titre || '').replace(/\([^)]*\)/g, '').split('/')[0].trim(); };
+  var formes = pistes.map(function (m) { return _normaliserTexte(titre(m).replace(/·[a-zà-ÿ]+/gi, '')).trim().split(/\s+/).slice(0, 2).join(' '); }).filter(function (f) { return f.length >= 5; });
+  var fait = false;
+  ['semaine1', 'semaine2_4', 'mois1', 'mois2', 'mois3', 'mois4_5', 'mois6'].forEach(function (k) {
+    if (fait || typeof plan[k] !== 'string' || !plan[k]) return;
+    var i = plan[k].search(/\bce métier\b/i), avant = i === -1 ? plan[k] : plan[k].slice(0, i);
+    var n = ' ' + _normaliserTexte(avant.replace(/·[a-zà-ÿ]+/gi, '')) + ' ';
+    if (formes.some(function (f) { return n.indexOf(' ' + f) !== -1; })) { fait = true; return; }
+    if (i === -1) return;
+    plan[k] = plan[k].replace(/(de |à )?\bce métier\b/i, function (x, p) {
+      var maj = /^\s*[A-ZÀ]/.test(x), t = (p ? (/^d/i.test(p) ? 'du' : 'au') : 'le') + ' métier « ' + titre(pistes[0]) + ' »';
+      return maj ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+    });
+    fait = true;
+  });
+  return plan;
+}
+
 var _RE_NOTE_SUR5 = /\b[1-5]\s*(?:sur\s*5|\/\s*5)(?![0-9])/i;
 function _corrigerRapport24oct(data) {
   try {
@@ -6350,7 +6384,8 @@ function _financementPourElle(txt) {
       return t.replace(/,?\s*ch[eè]que annuel de formation cantonal\s*\((?:GE|Gen[eè]ve)\s*:[^)]*\)/gi, '').replace(reGe, '').replace(reGeSeul, '');
     }
     var c = _cantonDeLaPersonne();
-    if (c && c !== 'geneve') return t.replace(reGe, '').replace(reGeSeul, '');
+    
+    if (c !== 'geneve') return t.replace(reGe, c ? '' : ' (selon les cantons)').replace(reGeSeul, '');
   } catch (e) {}
   return t;
 }
@@ -7532,6 +7567,24 @@ function _reponseAuTourV3(tour) {
   if (!tour) return '';
   try { var u = chatHistory.filter(function (m) { return m.role === 'user'; }); return u[tour] ? String(u[tour].content || '').trim().slice(0, 300) : ''; } catch (e) { return ''; }
 }
+
+var _RE_GENE_V3 = /\s(pas|plus|jamais|sans|aucun\w*|ni|marre|stress\w*|press\w*|penib\w*|pese\w*|fatig\w*|epuis\w*|use|usant\w*|routin\w*|repetiti\w*|ennu\w*|solitud\w*|seul|seule|isol\w*|conflit\w*|toxi\w*|mauvais\w*|manque\w*|trop|horaire\w*|nuits?|soirs?|week ?ends?|dimanches?|samedis?|chefs?|hierarch\w*|patron\w*|violen\w*|agress\w*|insult\w*|injust\w*|irrespect\w*|precari\w*|chiffres?|objectifs?|vente|ventes|vendre|papiers?|papera\w*|administrati\w*|deplacement\w*|trajets?|port de charge\w*|charges?|lourd\w*|physique\w*|froid|chaleur|bruit\w*|danger\w*|peur|burn\w*|harcel\w*|critique\w*|mensonge\w*|hypocri\w*|individuali\w*|jalous\w*|concurren\w*|salaire\w*|mal|peu|difficil\w*|dur|dure|durs|insecur\w*|chaos|desorganis\w*|imprevu\w*|debord\w*|rush|bureau|ecran\w*|micro ?management|contraint\w*|obligation\w*|monotoni\w*)\s/;
+var _RE_RECHERCHE_V3 = /\s(utile\w*|confiance|compter sur|entraide|equipe|esprit d equipe|aider|partage\w*|reconnaissance|reconnu\w*|respect\w*|ecoute|liberte|autonomie|plaisir|fier|fiere|fierte|epanoui\w*|sens|solidarite|bienveillan\w*|bonne ambiance|apprendre|evoluer|valorise\w*)\s/;
+function _estRefusV3(rep) {
+  var n = ' ' + _normaliserTexte(rep).trim().replace(/\s+/g, ' ') + ' ';
+  if (!n.trim()) return false;
+  if (_RE_GENE_V3.test(n)) return true;
+  return !_RE_RECHERCHE_V3.test(n);   
+}
+
+function _refusPlusJamaisV3(affirmee) {
+  try {
+    if (!_etatV3 || !_etatV3.plusJamaisTour) return '';
+    var r = affirmee ? _reponseAffirmeeV3(_etatV3.plusJamaisTour) : _reponseAuTourV3(_etatV3.plusJamaisTour);
+    return r && _estRefusV3(r) ? r : '';
+  } catch (e) { return ''; }
+}
+var _QUESTION_PLUS_JAMAIS_2_V3 = 'Et à l\u2019inverse : qu\u2019est-ce qui vous a pesé ou usé dans vos postes, et que vous ne voulez plus vivre ?';
 var _TOUR_RATTRAPAGE_V3 = 9;
 var _SUJETS_RATTRAPAGE_V3 = ['diplomes', 'langues', 'revenu', 'echeance', 'formation'];
 var _SITUATIONS_ECHEANCE_V3 = ['en-recherche', 'licencie-preavis', 'en-pause'];
@@ -8534,7 +8587,7 @@ function _reveleV3() {
     
     var _vraie = function (t) { return t && t.split(/\s+/).length >= 3 && !/^\s*(rien|je (ne )?sais pas|je sais pas|aucune id[ée]e|pas grand[- ]chose)\b/i.test(t); };
     
-    var _ai = _reponseAffirmeeV3(e.aimeTour), _pj = _reponseAffirmeeV3(e.plusJamaisTour);
+    var _ai = _reponseAffirmeeV3(e.aimeTour), _pj = _refusPlusJamaisV3(true);
     if (_vraie(_ai)) r.aime = _ai;
     if (_vraie(_pj)) r.plusJamais = _pj;
     if (r.journee) { r.journee.reaction = _sansQuestionsPersonne(r.journee.reaction); }
@@ -8593,8 +8646,30 @@ var _ANCIENS_METIERS_V3 = [
   
   { motifs: ['regie', 'regie immobiliere', 'gerance', 'gerance immobiliere'], ids: ['gerant-immobilier'] },
   
-  { motifs: ['aide soignante', 'aide soignant', 'auxiliaire de sante', 'auxiliaire croix rouge'], ids: ['asa'] }
+  { motifs: ['aide soignante', 'aide soignant', 'auxiliaire de sante', 'auxiliaire croix rouge'], ids: ['asa'] },
+  
+  { motifs: ['surveillant de prison', 'surveillante de prison', 'surveillant penitentiaire', 'surveillante penitentiaire', 'gardien de prison', 'gardienne de prison',
+      'agent de detention', 'agente de detention', 'agent penitentiaire', 'milieu penitentiaire', 'la penitentiaire', 'maison d arret', 'centre penitentiaire'], ids: ['agent-detention'] },
+  { motifs: ['adjoint de securite', 'adjointe de securite', 'policier adjoint', 'policiere adjointe', 'gendarme adjoint', 'gendarme adjointe',
+      'assistant de securite publique', 'assistante de securite publique'], ids: ['assistant-securite-publique'] }
 ];
+
+function _titresExercesV3(hay) {
+  var out = [], h = ' ' + String(hay || '').replace(/\s+/g, ' ') + ' ';
+  try {
+    METIERS_DB.forEach(function (m) {
+      var brut = String(m.titre || '').replace(/\([^)]*\)/g, ' ').split('/')[0];
+      var formes = [brut.replace(/·[a-zà-ÿ]+/gi, ''), brut.replace(/([a-zà-ÿ]+)·([a-zà-ÿ]+)/gi, function (x, b, s2) { return _feminiserV3(b, s2); })]
+        .map(function (f) { return _normaliserTexte(f).trim(); }).filter(function (f) { return f.length >= 5; });
+      var dit = formes.some(function (f) {
+        return new RegExp('\\s(je suis|j etais|j ai ete|j ai (travaille|bosse|exerce)( \\w+){0,4} comme|je (travaille|bosse) comme|en tant que?) (un |une |ancien |ancienne )?'
+          + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s').test(h);
+      });
+      if (dit && out.indexOf(m.id) === -1) out.push(m.id);
+    });
+  } catch (e) {}
+  return out;
+}
 var _RE_CONTINUER_V3 = /\s(je veux|je voudrais|j aimerais|j ai envie de)\s(rester|continuer|retravailler|refaire|garder)\s|\sj aime (bien )?(la vente|le commerce|la cuisine|le service|la restauration|la logistique|le batiment|mon metier|ce metier)\s/;
 
 function _anciensMetiersV3() {
@@ -8606,6 +8681,7 @@ function _anciensMetiersV3() {
   _ANCIENS_METIERS_V3.forEach(function (g) {
     if (g.motifs.some(function (m) { return _contientMot(hay, m); }) || (g.re && g.re.test(hay.replace(/\s+/g, ' ')))) g.ids.forEach(function (id) { if (out.indexOf(id) === -1 && choisis.indexOf(id) === -1) out.push(id); });
   });
+  _titresExercesV3(hay).forEach(function (id) { if (out.indexOf(id) === -1 && choisis.indexOf(id) === -1) out.push(id); });
   return out;
 }
 function _exclureAncienMetierV3(liste) {
@@ -8622,7 +8698,9 @@ function _exclureAncienMetierV3(liste) {
 
 function _blocAimePlusJamaisV3() {
   var a = '', p = '';
-  try { a = _reponseAuTourV3(_etatV3.aimeTour); p = _reponseAuTourV3(_etatV3.plusJamaisTour); } catch (e) {}
+  try { a = _reponseAuTourV3(_etatV3.aimeTour); p = _refusPlusJamaisV3(false); } catch (e) {}
+  
+  try { var _brutPj = _reponseAuTourV3(_etatV3.plusJamaisTour); if (_brutPj && !p) a = (a ? a + ' ; ' : '') + _brutPj; } catch (e) {}
   if (!a && !p) return '';
   return (a ? '\n\nCE QU\'ELLE AIME FAIRE (sa réponse à cette question, mot pour mot ; citable comme preuve) : « ' + a + ' »' : '')
     + (p ? '\n\nCE QU\'ELLE NE VEUT PLUS RETROUVER DANS UN FUTUR MÉTIER (mot pour mot) : « ' + p + ' ». Ce sont des CONDITIONS : un métier dont le quotidien les contient ne peut pas être une piste principale. Si elle aime l\'activité mais rejette seulement une condition, le même savoir-faire dans un autre cadre reste possible.' : '');
@@ -8954,6 +9032,11 @@ function _decisionBaseV3(tour, dernier) {
   }
   
   
+  if (_etatV3.plusJamaisTour && tour === _etatV3.plusJamaisTour + 1 && !_etatV3.plusJamaisRepris && String(dernier || '').trim() && !_estRefusV3(dernier)) {
+    _etatV3.plusJamaisRepris = 1;
+    d.sujet = 'plus_jamais'; d.blocs = ['sujet:plus_jamais']; d.plusJamaisPreciser = true; return d;
+  }
+  
   if (_etatV3.aimeTour && tour === _etatV3.aimeTour + 1 && !_etatV3.plusJamaisTour && (_etatV3.essais.plus_jamais || 0) < 2) {
     d.sujet = 'plus_jamais'; d.blocs = ['sujet:plus_jamais']; _etatV3.essais.plus_jamais = (_etatV3.essais.plus_jamais || 0) + 1; return d;
   }
@@ -9076,7 +9159,7 @@ function _ficheV3() {
   if (_inf || _sit.length) connu.push('Situation financière ou personnelle : ' + (_inf ? '« ' + _inf.texte + ' »' : '') + (_sit.length ? (_inf ? ' ' : '') + '(' + _sit.join(', ') + ')' : ''));
   if (_rejetVenteDit()) connu.push('Mode de travail refusé : vente sous pression, objectifs commerciaux');
   
-  var _aim = _reponseAuTourV3(_etatV3.aimeTour), _pj = _reponseAuTourV3(_etatV3.plusJamaisTour);
+  var _aim = _reponseAuTourV3(_etatV3.aimeTour), _pj = _refusPlusJamaisV3(false);
   if (_aim) connu.push('Ce qu\'elle aime faire : « ' + _aim + ' »');
   if (_pj) connu.push('Ce qu\'elle ne veut plus retrouver : « ' + _pj + ' »');
   
@@ -9196,6 +9279,8 @@ async function _callCynthAIv3(messages) {
       _sujetsDemandes[d.sujet] = (_sujetsDemandes[d.sujet] || 0) + 1; g.posee = true;
       _traceTourCourant.filtres.push('question « ' + d.sujet + ' » posée par le code');
     }
+    
+    if (d.plusJamaisPreciser) { reply = _remplacerQuestionV3(reply, _QUESTION_PLUS_JAMAIS_2_V3); g.posee = true; _traceTourCourant.filtres.push('question « ne plus retrouver » reposée autrement'); }
     if (g.posee && d.sujet === 'aime') _etatV3.aimeTour = userMsgCount;
     if (g.posee && d.sujet === 'plus_jamais') _etatV3.plusJamaisTour = userMsgCount;
     if (g.posee && d.sujet === 'recit_hors' && !_etatV3.recitHorsTour) _etatV3.recitHorsTour = userMsgCount;
@@ -13154,7 +13239,7 @@ function _conditionsRefusees(motsUtilisateur) {
   const t = _normaliserTexte(brut);
   
   let pj = '';
-  try { if (typeof _etatV3 !== 'undefined' && _etatV3.plusJamaisTour) pj = _normaliserTexte(_reponseAuTourV3(_etatV3.plusJamaisTour)); } catch (e) {}
+  try { if (typeof _etatV3 !== 'undefined' && _etatV3.plusJamaisTour) pj = _normaliserTexte(_refusPlusJamaisV3(false)); } catch (e) {}
   if (!t && !pj) return [];
   const phrases = t.trim() ? brut.split(/[.!?;\n]+/).map(_normaliserTexte) : [];
   return CONDITIONS_REFUSEES.filter(c =>
@@ -13545,9 +13630,150 @@ function _exigenceFormationFiche(fiche) {
   return _dureeCourte(String(fiche.formation)) === true ? 'courte' : 'formation';
 }
 
+var CONDITIONS_ACCES = {
+  'protection-incendie':{t:'domaine',d:"le bâtiment (planifier, diriger ou contrôler des projets)",m:["batiment", "chantier", "construction", "architect", "genie civil", "macon", "charpent", "menuis", "electric", "sanitaire", "chauffag", "ventilation", "dessinat", "facade", "carrel", "platr", "couvreu"]},
+  'chef-chantier':{t:'domaine',d:"le bâtiment, environ 5 ans",x:"environ 5 ans d’expérience dans le bâtiment avant l’examen",m:["batiment", "chantier", "construction", "architect", "genie civil", "macon", "charpent", "menuis", "electric", "sanitaire", "chauffag", "ventilation", "dessinat", "facade", "carrel", "platr", "couvreu"]},
+  'contremaitre-batiment':{t:'domaine',d:"un métier du bâtiment",x:"un CFC du bâtiment avant le brevet",m:["batiment", "chantier", "construction", "architect", "genie civil", "macon", "charpent", "menuis", "electric", "sanitaire", "chauffag", "ventilation", "dessinat", "facade", "carrel", "platr", "couvreu"]},
+  'conseiller-energetique':{t:'domaine',d:"un métier technique du bâtiment",x:"une base technique du bâtiment avant le brevet",m:["batiment", "chantier", "construction", "architect", "genie civil", "macon", "charpent", "menuis", "electric", "sanitaire", "chauffag", "ventilation", "dessinat", "facade", "carrel", "platr", "couvreu", "energ"]},
+  'codage-medical':{t:'domaine',d:"le codage médical ou les soins",m:["medical", "soins", "infirm", "hopital", "clinique", "cabinet", "ems", "aide soignant", "assc", "physio", "ergotherap", "sante", "codage", "codeu"]},
+  'coordinateur-medecine-ambulatoire':{t:'domaine',d:"un cabinet médical",m:["medical", "soins", "infirm", "hopital", "clinique", "cabinet", "ems", "aide soignant", "assc", "physio", "ergotherap", "sante"]},
+  'conseiller-maladies-respiratoires':{t:'domaine',d:"les soins",m:["medical", "soins", "infirm", "hopital", "clinique", "cabinet", "ems", "aide soignant", "assc", "physio", "ergotherap", "sante"]},
+  'diagnostic-neurophysiologique':{t:'domaine',d:"les soins, puis la neurophysiologie",m:["medical", "soins", "infirm", "hopital", "clinique", "cabinet", "ems", "aide soignant", "assc", "physio", "ergotherap", "sante"]},
+  'soins-longue-duree':{t:'domaine',d:"les soins ou l'accompagnement (ASSC, ASE)",m:["medical", "soins", "infirm", "hopital", "clinique", "cabinet", "ems", "aide soignant", "assc", "physio", "ergotherap", "sante", "accompagn", "handicap", "personnes agees", "socio educ"]},
+  'assurance-maladie':{t:'domaine',d:"l'assurance-maladie",m:["assur", "caisse maladie", "lamal"]},
+  'prevoyance-personnel':{t:'domaine',d:"la prévoyance professionnelle",m:["prevoyance", "lpp", "pension", "pilier", "assur", "ressources humaines", "rh", "salaires", "comptab"]},
+  'insertion-professionnelle':{t:'domaine',d:"l'accompagnement, le social ou l'emploi",m:["social", "insertion", "recrut", "ressources humaines", "placement", "formateur", "formatrice", "educat", "accompagn", "integration", "orp", "coach"]},
+  'specialiste-migration':{t:'domaine',d:"l'asile, l'intégration ou la migration",m:["asile", "migra", "refugie", "integration", "requerant", "social"]},
+  'cuisinier-dietetique':{t:'domaine',d:"la cuisine (CFC de cuisinier·ère)",m:["cuisin", "restaura", "hotel"]},
+  'responsable-restauration':{t:'domaine',d:"la restauration",m:["cuisin", "restaura", "hotel", "serveu", "service en salle", "chef de rang"]},
+  'specialiste-achat':{t:'domaine',d:"les achats, le stock ou la logistique",m:["logisti", "entrepot", "stock", "transport", "approvision", "cariste", "magasinier", "expedition", "supply", "achat", "livr*", "chauffeu", "camion", "commande"]},
+  'agent-transport-logistique':{t:'domaine',d:"une entreprise de transport",m:["logisti", "entrepot", "stock", "transport", "approvision", "cariste", "magasinier", "expedition", "supply", "achat", "livr*", "chauffeu", "camion"]},
+  'gestionnaire-supply-chain':{t:'domaine',d:"la logistique",m:["logisti", "entrepot", "stock", "transport", "approvision", "cariste", "magasinier", "expedition", "supply", "achat", "livr*", "chauffeu", "camion"]},
+  'specialiste-transports-publics':{t:'domaine',d:"les transports publics",m:["transports publics", "bus", "tram", "train", "cff", "tpg", "chauffeu", "conducteur", "ferroviaire"]},
+  'specialiste-fiduciaire':{t:'domaine',d:"la fiduciaire, la comptabilité ou la fiscalité",m:["fiduciaire", "comptab", "fiscal", "impot", "audit", "finance"]},
+  'expert-controlling':{t:'domaine',d:"la finance ou la comptabilité",m:["comptab", "finance", "controll", "audit", "fiduciaire", "budget"]},
+  'expert-fiscal':{t:'domaine',d:"la fiscalité, la comptabilité ou la fiduciaire",x:"une expérience en fiscalité, comptabilité ou fiduciaire",m:["fiscal", "impot", "comptab", "fiduciaire", "finance"]},
+  'gestionnaire-fortune':{t:'domaine',d:"la finance ou la banque",x:"une base en finance avant d’entrer",m:["banque", "bancaire", "finance", "fortune", "gestion de patrimoine", "comptab", "invest"]},
+  'commerce-international':{t:'domaine',d:"le commerce extérieur",m:["export", "import", "commerce exterieur", "international", "douan", "transit", "fret", "commerce de gros"]},
+  'administration-publique':{t:'domaine',d:"une administration publique",m:["administration", "administrati", "commune", "canton", "etat", "fonction publique", "service public", "mairie", "police", "prison", "ecole", "office"]},
+  'digital-collaboration':{t:'domaine',d:"les outils numériques en entreprise",m:["informati", "digital", "numerique", "logiciel", "saas", "teams", "mediamatic", "web", "site", "bureautique", "employe de commerce", "employee de commerce"]},
+  'technico-gestionnaire':{t:'domaine',d:"un métier technique ou artisanal",m:["batiment", "chantier", "construction", "architect", "genie civil", "macon", "charpent", "menuis", "electric", "sanitaire", "chauffag", "ventilation", "dessinat", "facade", "carrel", "platr", "couvreu", "mecan", "techni", "atelier", "production", "artisan", "usine", "machine", "repar", "soud*"]},
+  'service-apres-vente':{t:'domaine',d:"la réparation ou le service technique",m:["apres vente", "techni", "repar", "depann", "mecan", "maintenance", "electro", "informati"]},
+  'exploitant-step':{t:'domaine',d:"une station d'épuration",m:["epuration", "eaux", "step"]},
+  'traitement-dechets':{t:'domaine',d:"le traitement des déchets",m:["dechet", "recycl", "decharge", "tri"]},
+  'specialiste-poursuites':{t:'domaine',d:"les poursuites et faillites",m:["poursuite", "faillite", "recouvrement", "contentieux", "huissier"]},
+  'chef-exploitation-caviste':{t:'domaine',d:"la vigne ou la cave",m:["vin", "vigne", "vigneron", "cave", "viti*", "agricul"]},
+  'sommelier':{t:'domaine',d:"la restauration ou le vin",m:["vin", "sommel", "vigne", "restaura", "serveu", "cave", "hotel"]},
+  'guide-montagne':{t:'domaine',d:"la montagne, comme aspirant·e guide",m:["montagne", "alpin", "escalad", "randonn", "ski"]},
+  'specialiste-communication':{t:'domaine',d:"la communication, le marketing ou la vente",m:["communicat", "publicit", "marketing", "relations publiques", "vente", "vend*", "reseaux sociaux", "redact", "journal", "evenement", "community"]},
+  'key-account':{t:'domaine',d:"la vente aux entreprises, plusieurs années",x:"plusieurs années de vente aux entreprises",m:["vente", "vend*", "commercial", "client", "negoci", "business"]},
+  'chef-projet-it':{t:'domaine',d:"l'informatique, le numérique ou la conduite de projets",x:"une expérience confirmée dans l’informatique, le numérique ou la conduite de projets",m:["informati","logiciel","saas","digital","numerique","application","developpeu","code","coder","web","site","chef de projet","cheffe de projet","gestion de projet","tech","it","scrum","produit numerique"]},
+  
+  'agent-relation-client':{t:'art32',d:"le service client, 5 ans",m:["client","clientele","accueil","call center","centre d appels","telecons","vente","vend*","reception","guichet"]},
+  'mecanicien-auto':{t:'art32',d:"un garage, 5 ans",m:["garage","mecan","automobile","voiture","moto"]},
+  
+  'garde-frontiere':{t:'personne',x:"citoyenneté suisse, un CFC d'au moins trois ans, une maturité ou un titre équivalent, permis de conduire B",s:"Office fédéral de la douane (bazg.admin.ch)",u:"https://www.bazg.admin.ch/fr/candidature-specialiste-zoll-et-securite-des-frontieres",le:"25.12.2026"},
+  'agent-detention':{t:'personne',x:"nationalité suisse ou permis C, un CFC ou un titre équivalent, au moins 22 ans à Genève et 24 ans dans le canton de Vaud ; les autres cantons fixent leurs propres règles",s:"cantons de Genève et de Vaud (ge.ch, vd.ch)",u:"https://www.ge.ch/devenir-agente-agent-detention/conditions-postuler",le:"25.12.2026"},
+  'policier':{t:'personne',x:"à Genève : nationalité suisse (ou l'obtenir pendant la première année), une formation d'au moins trois ans après l'école obligatoire reconnue en Suisse, entre 20 et 35 ans à la fin de la formation, casier vierge ; les autres cantons fixent leurs propres règles",s:"canton de Genève (ge.ch)",u:"https://www.ge.ch/devenir-policieriere/conditions-devenir-policieriere",le:"25.12.2026"},
+  'assistant-securite-publique':{t:'personne',x:"nationalité suisse ou permis C, entre 18 et 40 ans, permis de conduire, un CFC ou une maturité, casier vierge ; recrutement selon les besoins",s:"orientation.ch",u:"",le:"31.10.2026"}
+};
+function _hayParcoursAccesV3() {
+  var h = '';
+  try { h = chatHistory.filter(function (m) { return m.role === 'user'; }).map(function (m) { return _normaliserTexte(m.content); }).join(' '); } catch (e) {}
+  try { if (typeof _cvText !== 'undefined' && _cvText) h += ' ' + _normaliserTexte(_cvText); } catch (e) {}
+  try { if (quizAnswers && quizAnswers.talents) h += ' ' + _normaliserTexte(quizAnswers.talents); } catch (e) {}
+  return ' ' + h.replace(/\s+/g, ' ') + ' ';
+}
+
+function _texteConditionAcces(id) {
+  var c = CONDITIONS_ACCES[id];
+  if (!c) return '';
+  if (c.x) return c.x;
+  var v = String(((typeof METIERS_EXTRA !== 'undefined' && METIERS_EXTRA[id]) || {}).voie_adulte || '');
+  var m = v.match(/admission[^:.]*:\s*([\s\S]+)$/i);
+  if (m) return m[1].replace(/\s*(?:Une porte de sortie|Il faut donc|La fiche officielle|Horaires|Attention)[\s\S]*$/, '').trim().replace(/[.\s]+$/, '');
+  return 'une expérience déjà acquise dans : ' + c.d;
+}
+
+function _domaineAccesDitV3(id, hay) {
+  var c = CONDITIONS_ACCES[id];
+  if (!c || !c.m) return null;
+  var h = hay || _hayParcoursAccesV3();
+  
+  return c.m.some(function (w) {
+    if (/\*$/.test(w)) return h.indexOf(' ' + w.slice(0, -1)) !== -1;
+    return w.length >= 5 ? h.indexOf(' ' + w) !== -1 : (h.indexOf(' ' + w + ' ') !== -1 || h.indexOf(' ' + w + 's ') !== -1);
+  });
+}
+var _RE_ADMISSION_NON_RELEVEE = /conditions d['’]admission non relev/i;
+
+function _appliquerAccesV3(liste) {
+  if (!Array.isArray(liste)) return liste;
+  var hay = _hayParcoursAccesV3(), choisis = [];
+  if (!hay.trim()) return liste;   
+  try { choisis = _choixMiroirIdsV3().aime; } catch (e) {}
+  var fermer = function (m, c) {
+    return Object.assign({}, m, { type: 'piste', _aExplorer: true, _accesFerme: true,
+      _reserve: 'ce métier ne s’ouvre qu’après une expérience dans ' + c.d + ', et rien de ce que vous avez raconté ne la montre. C’est un projet en deux temps : entrer d’abord dans ce domaine' });
+  };
+  var ouverts = liste.map(function (m) {
+    if (!m) return m;
+    var c = CONDITIONS_ACCES[m.id], dit = _domaineAccesDitV3(m.id, hay);
+    if (c && c.t === 'domaine' && dit === false) {
+      if (choisis.indexOf(m.id) === -1) {
+        try { _tracerEcart(m.id, m.titre || m.id, 'accès fermé aujourd\'hui : ' + c.d + ' (aucune trace dans son parcours)'); } catch (e) {}
+        try { console.warn('[CYNTH] « ' + (m.titre || m.id) + ' » écarté : admission réservée à qui a déjà travaillé dans ' + c.d + '.'); } catch (e) {}
+        return null;
+      }
+      return fermer(m, c);
+    }
+    if (c && c.t === 'art32' && dit === false) {
+      return Object.assign({}, m, { art32: '', _art32Ferme: c.d });
+    }
+    var v = String(((typeof METIERS_EXTRA !== 'undefined' && METIERS_EXTRA[m.id]) || {}).voie_adulte || '');
+    if (!c && _RE_ADMISSION_NON_RELEVEE.test(v) && !m._reserve) {
+      return Object.assign({}, m, { type: 'piste', _aExplorer: true, _reserve: 'nous n’avons pas pu lire les conditions d’admission de ce brevet ; elles sont sur la fiche officielle' });
+    }
+    return m;
+  }).filter(Boolean);
+  
+  return ouverts.length ? ouverts : liste.filter(Boolean).map(function (m) { var c = CONDITIONS_ACCES[m.id]; return c && c.t === 'domaine' ? fermer(m, c) : m; });
+}
+
+var _RE_SANS_CONDITION = /(pas besoin|sans avoir besoin|aucun\w* (?:titre|dipl[oô]me|condition|pr[ée]requis)|sans (?:titre|dipl[oô]me|condition|pr[ée]requis)|ouvert\w* [àa] tou\w+)/i;
+function _nettoyerTextesAcces(m) {
+  if (!m || !CONDITIONS_ACCES[m.id]) return m;
+  var c = CONDITIONS_ACCES[m.id], out = Object.assign({}, m);
+  ['pourquoi', 'horizon_precision', 'art32', 'premier_pas'].forEach(function (k) {
+    if (typeof out[k] !== 'string' || !out[k]) return;
+    out[k] = _decouperPhrases(out[k]).filter(function (p) {
+      if (_RE_SANS_CONDITION.test(p) && /titre|dipl[oô]me|brevet|cfc|condition|pr[ée]requis|postul|ouvert/i.test(p)) { try { console.warn('[CYNTH] Accès : phrase contraire à la fiche retirée : « ' + p.slice(0, 90) + ' »'); } catch (e) {} return false; }
+      return !(out._art32Ferme && /article 32|art\.? ?32/i.test(p));
+    }).join(' ').trim();
+  });
+  if (out._art32Ferme && (!out.premier_pas || /p[ée]riodes|ann[ée]es|exp[ée]rience/i.test(out.premier_pas))) {
+    out.premier_pas = 'Demandez à une personne qui exerce ce métier comment elle y est entrée, et si une première expérience est possible sans CFC.';
+  }
+  if (!out.premier_pas) out.premier_pas = 'Lisez les conditions d’admission ci-dessous et vérifiez, une par une, celles que vous remplissez déjà.';
+  return out;
+}
+
+function _htmlConditionsAcces(m, esc) {
+  var c = m && CONDITIONS_ACCES[m.id];
+  if (!c) return '';
+  var t = c.t === 'art32'
+    ? (m._art32Ferme ? 'la voie rapide pour adultes (article 32) demande déjà une pratique dans ' + c.d + ' ; sans elle, il reste l’apprentissage' : '')
+    : _texteConditionAcces(m.id);
+  if (!t) return '';
+  var src = c.s ? (c.u ? `<a href="${c.u}" target="_blank" rel="noopener" style="color:var(--emerald-d);text-decoration:underline">${esc(c.s)}</a>` : esc(c.s)) + ', lu le ' + esc(c.le) : 'conditions du brevet fédéral';
+  return `<div class="acces" style="margin:12px 0 0;padding:12px 14px;border:1px solid #E8E1D6;border-radius:12px;background:#fff"><b>Pour y entrer :</b> ${esc(t)}. <span style="font-size:.82rem;color:var(--muted)">(${src})</span></div>`;
+}
+
 function _idsAccessiblesSansFormationV3(refus) {
   if (!refus || refus === 'longue_emploi' || typeof METIERS_DB === 'undefined') return [];
-  return METIERS_DB.filter(function (f) { var e = _exigenceFormationFiche(f); return e === 'aucune' || (refus === 'courte' && e === 'courte'); })
+  var _hayAcc = _hayParcoursAccesV3();
+  return METIERS_DB.filter(function (f) { var ca = CONDITIONS_ACCES[f.id]; return !(ca && ca.t === 'domaine' && _domaineAccesDitV3(f.id, _hayAcc) === false); })
+    .filter(function (f) { var e = _exigenceFormationFiche(f); return e === 'aucune' || (refus === 'courte' && e === 'courte'); })
     .map(function (f) { return f.id; });
 }
 function _blocSansFormationV3() {
@@ -13634,11 +13860,20 @@ function _respecterRefusFormationV3(liste) {
   out = accessibles.concat(out.filter(function (m) { return m && m._formationRefusee; }));
   var note = null;
   if (touches && !out.some(function (m) { return m && m.type === 'principal'; })) {
+    
+    var total = out.filter(Boolean).length;
+    if (touches < total) {
+      note = (refus === 'aucune' ? 'Vous avez indiqué ne pas vouloir vous former. ' : refus === 'courte' ? 'Vous avez indiqué viser une formation courte. ' : 'Vous avez indiqué vouloir vous former en gardant votre emploi. ')
+        + 'Sur les ' + total + ' pistes ci-dessous, ' + touches + (touches > 1 ? ' demandent' : ' demande')
+        + (refus === 'courte' ? ' une formation de plus d’un an' : refus === 'aucune' ? ' une formation' : ' une formation qui ne se fait pas en emploi')
+        + '. Aucune n’est marquée « Idéal » : pour chacune, la fiche dit ce qu’il reste à vérifier.';
+    } else {
     note = refus === 'aucune'
       ? 'Vous avez indiqué ne pas vouloir vous former. Aucune des pistes ci-dessous ne s’ouvre sans formation : c’est pourquoi aucune n’est marquée « Idéal ». Pour chacune, la fiche dit ce qu’elle demande, et si elle peut se préparer en gardant votre emploi.'
       : refus === 'courte'
         ? 'Vous avez indiqué viser une formation courte. Les pistes ci-dessous demandent toutes une formation de plus d’un an : c’est pourquoi aucune n’est marquée « Idéal ». Pour chacune, la fiche dit ce qu’elle demande.'
         : 'Vous avez indiqué vouloir vous former en gardant votre emploi. Les pistes ci-dessous demandent une formation qui ne se fait pas en emploi : c’est pourquoi aucune n’est marquée « Idéal ».';
+    }
   }
   return { liste: out, note: note };
 }
@@ -13687,7 +13922,7 @@ function _filtrerSeuilFinancier(topMetiers, contraintes) {
     var motifs = [];
     if (seuilDepart !== null && fiche) {
       var sd = _salaireDebutNombre(fiche);
-      if (sd !== null && sd < seuilDepart) motifs.push('salaire de départ inférieur à ' + libelleSeuil);
+      if (sd !== null && sd < seuilDepart) motifs.push('salaire de départ inférieur ' + (/^le /.test(libelleSeuil) ? 'au ' + libelleSeuil.slice(3) : 'à ' + libelleSeuil));
     }
     if (seuilObjectif !== null && fiche) {
       var se = _salaireExpNombre(fiche);
@@ -14134,7 +14369,7 @@ function _metierExerceAvecVariantesV3() {
 
 var _cadresV3 = {};
 function _conditionDiteV3() {
-  var pj = ''; try { pj = _reponseAuTourV3(_etatV3.plusJamaisTour); } catch (e) {}
+  var pj = ''; try { pj = _refusPlusJamaisV3(false); } catch (e) {}
   var conds = []; try { conds = _conditionsRefusees(chatHistory.filter(function (m) { return m.role === 'user'; }).map(function (m) { return m.content; }).join(' \n ')); } catch (e) {}
   return { pj: pj, conds: conds, oui: !!(pj || conds.length) };
 }
@@ -14167,7 +14402,7 @@ function _appliquerCadresV3(liste) {
 function _htmlMetierAutrementV3(esc) {
   var id = _metierExerceAvecVariantesV3();
   if (!id) return '';
-  var pj = ''; try { pj = _reponseAuTourV3(_etatV3.plusJamaisTour); } catch (e) {}
+  var pj = ''; try { pj = _refusPlusJamaisV3(false); } catch (e) {}
   var conds = []; try { conds = _conditionsRefusees(chatHistory.filter(function (m) { return m.role === 'user'; }).map(function (m) { return m.content; }).join(' \n ')); } catch (e) {}
   if (!pj && !conds.length) return '';
   var fiche = METIERS_DB.find(function (f) { return f.id === id; }) || { titre: id };
@@ -14203,7 +14438,9 @@ function _catalogueComplet() {
       'niveau:' + _niveauMetier(m.formation) + '/6 (' + (_accesParExperience(m.formation) ? 'poste confirmé, accès par l\'expérience professionnelle' : _NIVEAU_LABEL[_niveauMetier(m.formation)]) + ')',
       
       'concretement:' + String((ex.competences_detaillees || [])[0] || '?').slice(0, 75),
-      'voie_adulte:' + String(ex.voie_adulte || '?').slice(0, 45),
+      
+      'voie_adulte:' + String(ex.voie_adulte || '?').replace(/[\s.]*(?:Admission|Conditions? (?:d['’]admission|cit[ée]es))[\s\S]*$/i, '').slice(0, 45),
+      ...(CONDITIONS_ACCES[m.id] && CONDITIONS_ACCES[m.id].t !== 'personne' ? ['exige:expérience déjà acquise dans ' + CONDITIONS_ACCES[m.id].d + (CONDITIONS_ACCES[m.id].t === 'art32' ? ' (sinon apprentissage)' : '')] : []),
       'salaire:' + (m.salaire_debut || '?') + ' → ' + (m.salaire_exp || '?'),
       'tension:' + (ex.tension || '?')
     ].join('|');
@@ -14225,6 +14462,30 @@ async function _reprendreCitationsManquantes(brut, mots, cv, appel) {
   var parNum = {};
   ((r && Array.isArray(r.citations)) ? r.citations : []).forEach(function (c) { if (c && c.citation) parNum[Number(c.num)] = String(c.citation); });
   manquantes.forEach(function (m) { if (parNum[m.num]) { m.p.citation = parNum[m.num]; if (m.p.num == null) m.p.num = m.num; } });
+}
+
+
+async function _completerAccessiblesV3(choix, preuves, appel) {
+  var refus = _refusFormationV3();
+  if ((refus !== 'aucune' && refus !== 'courte') || !preuves || !preuves.size || typeof appel !== 'function') return [];
+  var anciens = []; try { anciens = _anciensMetiersV3(); } catch (e) {}
+  var dansChoix = {}; (choix || []).forEach(function (c) { if (c) dansChoix[c.id || c.identifiant] = 1; });
+  var acc = _idsAccessiblesSansFormationV3(refus).filter(function (id) { return anciens.indexOf(id) === -1; });
+  if (!acc.length || acc.some(function (id) { return dansChoix[id]; })) return [];
+  var fiches = acc.map(function (id) { var f = METIERS_DB.find(function (x) { return x.id === id; }), ex = METIERS_EXTRA[id] || {};
+    return id + '|' + f.titre + '|' + String((ex.competences_detaillees || [])[0] || '').slice(0, 90) + '|ce qui use : ' + String(ex.ce_qui_use || '').slice(0, 90); }).join('\n');
+  var pr = Array.from(preuves.entries()).filter(function (e) { return e[1].origine === 'messages'; }).map(function (e) { return 'n°' + e[0] + ' : « ' + e[1].citation + ' »'; }).join('\n');
+  if (!pr) return [];
+  var plus = _refusPlusJamaisV3(false);
+  var sys = 'MÉTIERS ACCESSIBLES. La personne veut ' + (refus === 'aucune' ? 'ne pas se former' : 'une formation courte')
+    + '. Dans la liste fermée ci-dessous, choisis AU PLUS DEUX métiers qu\'au moins un de ses récits soutient vraiment : une situation vécue, une tâche déjà faite, un lieu déjà connu. Un trait de caractère ne suffit pas. Si aucun ne convient, rends une liste vide : c\'est une bonne réponse.'
+    + ' Réponds uniquement en JSON : {"choix":[{"id":"","preuves":[1],"raison":"une phrase, avec ses mots"}]}';
+  var r = await appel(sys, 'SES PREUVES VÉRIFIÉES :\n' + pr + (plus ? '\n\nELLE NE VEUT PLUS : « ' + plus + ' »' : '') + '\n\nMÉTIERS ACCESSIBLES (id|titre|quotidien|ce qui use) :\n' + fiches);
+  var out = ((r && Array.isArray(r.choix)) ? r.choix : []).filter(function (c) {
+    return c && acc.indexOf(c.id) !== -1 && !dansChoix[c.id] && Array.isArray(c.preuves) && c.preuves.some(function (n) { return preuves.has(Number(n)); });
+  }).slice(0, 2).map(function (c) { return { id: c.id, preuves: c.preuves.map(Number), raison: String(c.raison || ''), famille: 'meme_direction', _accessible: true }; });
+  try { if (out.length) _traceR().accessibles = out.map(function (c) { return c.id; }); } catch (e) {}
+  return out;
 }
 
 
@@ -14261,6 +14522,7 @@ RÈGLES ABSOLUES :
   est ressenti comme une insulte, même si les compétences se recoupent.
   Dix ans d'expérience valent un niveau, même sans diplôme suisse : dans ce cas
   privilégie les métiers accessibles par l'art. 32 ou par validation des acquis.
+• LE CHAMP « exige » EST UNE PORTE FERMÉE, pas un détail : si rien dans son parcours ne montre cette expérience, ne propose pas ce métier, même si un mot de son récit y fait penser (un départ de feu éteint ne prépare pas au contrôle des bâtiments).
 • Ne propose pas le métier qu'elle veut quitter, ni un quasi-synonyme, sauf dans un autre cadre cité dans « SON MÉTIER ET SES AUTRES CADRES » (alors avec le champ "cadre", extrait exact).
 • Si elle dit ne PAS savoir faire quelque chose, ce n'est pas un intérêt : c'est une lacune.
 • ⛔ SES CONDITIONS DE TRAVAIL SONT AUSSI CONTRAIGNANTES QUE SES REFUS DE SECTEUR.
@@ -14493,6 +14755,8 @@ contraintes = UNIQUEMENT les champs qu'elle a vraiment donnés, chacun avec sa c
   let choix = (brut && Array.isArray(brut.choix)) ? brut.choix.slice() : [];
   
   try { choix = choix.concat(_candidatsDepuisMessages(choix, preuvesValidees)); } catch (e) {}
+  
+  try { choix = choix.concat(await _completerAccessiblesV3(choix, preuvesValidees, appel)); } catch (e) {}
   try {
     if (typeof _traceR === 'function') _traceR().candidates = choix.map(function (c) {
       return { id: c && (c.id || c.identifiant), preuves: Array.isArray(c && c.preuves) ? c.preuves : [] };
@@ -15938,6 +16202,8 @@ dans cette liste, dans l'ordre, et tu rédiges. Le champ pourquoi_retenu rappell
 ce qui, dans SES mots, a motivé chaque choix.
 (format: id|titre|secteur|competences_cles|tension_marche|avenir|formation|prerequis|etape_acces|financement|voie_adulte|ou_recrute|profils_types|salaire_debut|salaire_exp|pourquoi_retenu|preuves_disponibles)
 ${metiersList}${_ressourcesDisponibles()}`;
+  
+  const _blocDonnees = lignes => metiersList ? dataBlock.replace(metiersList, () => lignes) : dataBlock;
 
   
   const pActions = _part(dataBlock,
@@ -15947,8 +16213,13 @@ ${metiersList}${_ressourcesDisponibles()}`;
     '{"changement_type":"metier|environnement|equilibre","changement_explication":"2-3 phrases","moteurs":["moteur : explication courte","",""],"environnement_ideal":"2-3 phrases concrètes","competences_a_ajouter":["","",""],"cv_bullets":["","",""],"pitch":"3-4 phrases (je...)"}',
     'actions');
 
-  const pPlan = _part(dataBlock,
-    'Construis un plan d\'action réaliste sur 6 mois (étapes concrètes et datées, adaptées à SA situation réelle), des ressources suisses réelles, et un message de fin chaleureux qui reprend un détail précis qu\'elle a dit.'
+  
+  const _porteDuPlan = {};
+  const _pChoixConnu = new Promise(r => { _porteDuPlan.ouvrir = r; });
+  const _choixConnu = ids => _porteDuPlan.ouvrir(ids);
+  const _ecrirePlan = ids => _part(_blocDonnees(ids.map(i => _lignesMetierParId[i]).filter(Boolean).join('\n')),
+    'MÉTIERS DU RAPPORT : seuls les métiers de la liste ci-dessous figurent dans son rapport. Le plan ne vise qu\'eux, le premier d\'abord. Nomme le métier dont tu parles : n\'écris jamais « ce métier » sans l\'avoir nommé dans la même étape. N\'envoie jamais vers un lieu, un public ou un employeur qui ne correspond à aucun de ces métiers. '
+    + 'Construis un plan d\'action réaliste sur 6 mois (étapes concrètes et datées, adaptées à SA situation réelle), des ressources suisses réelles, et un message de fin chaleureux qui reprend un détail précis qu\'elle a dit.'
     + ' ⏳ DATE BUTOIR : relis la conversation et cherche une échéance qui lui est propre (fin de droits chômage, fin de contrat, préavis, permis, disponibilité, échéance financière). Si tu en trouves une, DIS-LA dans la première étape et cale tout le plan dessus : les étapes doivent tomber AVANT. Si six mois dépassent cette date, raccourcis le plan au temps réellement disponible et dis franchement ce qui ne tiendra pas. Un rapport a proposé un plan jusqu\'en février à quelqu\'un dont les droits s\'arrêtaient en octobre, sans jamais le mentionner : c\'est la faute à ne pas refaire.'
     + ' 🚫 MAIS SI ELLE N\'A PAS D\'ÉCHÉANCE, N\'EN INVENTE AUCUNE. Bug constaté le 17 août 2026 : la personne avait dit explicitement « j\'ai encore des indemnités pour un moment, c\'est pas la catastrophe demain matin », et le plan ouvrait quand même sur « date butoir critique ». Elle est écoutée dans la conversation, puis le rapport lui remet la pression : c\'est incohérent et c\'est anxiogène pour rien. Règle : n\'écris les mots « critique », « urgent », « avant qu\'il ne soit trop tard » QUE si une date réelle et proche a été donnée. Si elle a du temps, dis-le comme une bonne nouvelle et sers-t\'en : le plan devient alors une progression tranquille où elle peut essayer, se former sérieusement, rencontrer des gens. Ton intensité doit épouser SA situation, pas un modèle unique.'
     + ' 🪜 L\'ÉTAPE D\'ACCÈS D\'ABORD, LE MÉTIER ENSUITE (ajouté le 25 septembre 2026, suite à un audit externe). Pour CHAQUE métier de la liste ci-dessus, regarde son champ prerequis (le titre exigé pour exercer) et compare-le à ce que la personne a DÉJÀ (dit en conversation ou dans son CV). Si elle n\'a pas encore ce titre ET que le champ etape_acces de la fiche décrit une voie réelle (article 32, passerelle), LA PREMIÈRE ÉTAPE DU PLAN (semaine1 ou semaine2_4) DOIT ÊTRE CETTE VOIE D\'ACCÈS, nommée explicitement, pas le métier final directement. Si etape_acces dit qu\'aucune voie n\'est sourcée, ne construis pas quand même une étape "article 32" : dis simplement que la formation complète (le champ formation) est le chemin. Erreur réelle de l\'audit du 25 septembre : un métier "principal" recommandé exigeait un CFC que la personne n\'avait pas (ASE, 3 ans), et le plan ne mentionnait JAMAIS l\'article 32 qui permet d\'y accéder sans refaire tout l\'apprentissage ; la personne aurait pu croire qu\'il fallait 3 ans avant de commencer quoi que ce soit.'
@@ -15959,6 +16230,8 @@ ${metiersList}${_ressourcesDisponibles()}`;
     
     '{"plan_action_6_mois":{"semaine1":"","semaine2_4":"","mois2":"","mois3":"","mois4_5":"","mois6":""},"ressources_utiles":{"formations":["id-ressource-1"],"financement":["id-ressource-2"],"reseaux":["id-ressource-3"],"communautes":[]},"message_fin":"3-4 phrases chaleureuses et personnelles"}\n(chaque tableau de ressources_utiles ne contient QUE des identifiants copiés depuis la liste RESSOURCES DISPONIBLES ci-dessus, jamais de texte rédigé ; tableau vide si rien ne convient)',
     'plan');
+  let _idsDuPlan = [];
+  const pPlan = _pChoixConnu.then(ids => { _idsDuPlan = ids; return _ecrirePlan(ids); });
 
   
   const _REGLE_ART32_ET_PREUVES = `🇨🇭 ARTICLE 32 — RENDS-LE CONCRET, NE TE CONTENTE PAS DE LE CITER. Si la personne a de l'expérience mais pas de titre suisse (ou un diplôme étranger non reconnu), renseigne "art32", avec cette règle EXACTE, sans l'arrondir : il faut 5 ans d'expérience professionnelle au total à la date de l'examen, dont 2 à 4 ans dans le domaine visé selon le métier (souvent 3 ans à 100%) ; le temps partiel compte proportionnellement ; on passe ensuite les examens finaux, avec cours préparatoires ou par validation des acquis. Dis où elle en est PAR RAPPORT à ce compte (ex : « vos 10 ans couvrent largement les 5 ans exigés ; reste à vérifier que X années comptent dans le domaine »), et que c'est le canton qui tranche. Si elle a déjà un titre suisse dans le domaine, laisse "art32" vide.
@@ -16018,6 +16291,14 @@ ${_REGLE_ART32_ET_PREUVES}`;
     try { choixValides = _forcerSansFormationV3(choixValides, _lignesMetierParId, _relevantMetiers); _vus.clear(); choixValides.forEach(c => _vus.add(c.id)); } catch (e) {}
     try { _relevantMetiers.forEach(m => { if (!_vus.has(m.id)) _tracerEcart(m.id, m.titre, 'non retenu par l\'appel choix-metiers (5 places)'); }); } catch (e) {}
     
+    let _pourPlan = choixValides;
+    try {
+      const fiches = choixValides.map(c => _relevantMetiers.find(m => m.id === c.id)).filter(Boolean);
+      const permis = _exclureMetiersCommerciaux(_exclureSanteSansPreuveDomaine(fiches, _relevantMetiers));
+      if (permis.length >= 3) _pourPlan = choixValides.filter(c => permis.some(m => m.id === c.id));
+    } catch (e) {}
+    _choixConnu(_pourPlan.map(c => c.id));
+    
     
     
     const redactions = await Promise.all(choixValides.map(async c => {
@@ -16036,6 +16317,9 @@ ${_REGLE_ART32_ET_PREUVES}`;
     }));
     return { top_metiers: redactions };
   })();
+
+  
+  pMetiers.then(() => {}, () => {}).then(() => _choixConnu(_relevantMetiers.slice(0, 5).map(m => m.id)));
 
   
   
@@ -16108,7 +16392,7 @@ ${_REGLE_ART32_ET_PREUVES}`;
   
   _attacherFamilles(_mt.top_metiers, _relevantMetiers);
   _annoterContrainteDos(_mt.top_metiers, _preuvesFiche);
-  const _pl = rPlan;
+  let _pl = rPlan;
 
   
   
@@ -16127,8 +16411,17 @@ ${_REGLE_ART32_ET_PREUVES}`;
   _tr('classement de transférabilité', _topMetiersAvantEntonnoir);
   
   
-  const _refusFormationFinal = _respecterRefusFormationV3(_appliquerCadresV3(_appliquerChoixMiroirFinalV3(_finaliserEntonnoir(_topMetiersAvantEntonnoir, _mt.top_metiers || [], _relevantMetiers, _contraintesFinancieres))));
+  const _refusFormationFinal = _respecterRefusFormationV3(_appliquerAccesV3(_appliquerCadresV3(_appliquerChoixMiroirFinalV3(_finaliserEntonnoir(_topMetiersAvantEntonnoir, _mt.top_metiers || [], _relevantMetiers, _contraintesFinancieres)))));
+  _refusFormationFinal.liste = (_refusFormationFinal.liste || []).map(_nettoyerTextesAcces);
   const _topMetiersFinal = _tr('entonnoir : fiche officielle, « À préparer », formation refusée', _refusFormationFinal.liste);
+  
+  if (_topMetiersFinal.length && _idsDuPlan.some(id => !_topMetiersFinal.some(m => m.id === id))) {
+    try {
+      const _pl2 = await _ecrirePlan(_topMetiersFinal.map(m => m.id));
+      if (_pl2 && _pl2.plan_action_6_mois) { _pl = _pl2; _traceR().planReecrit = true; }
+    } catch (e) { console.warn('[CYNTH] réécriture du plan impossible, plan d\'origine gardé (les filtres passent ensuite).'); }
+  }
+  try { _pl.plan_action_6_mois = _nommerMetierPlan(_pl.plan_action_6_mois, _topMetiersFinal); } catch (e) {}
   try { _traceR().retenues = _topMetiersFinal.map(m => ({ id: m.id, titre: m.titre, type: m.type })); } catch (e) {}
   
   const _famillesPourTexte = _grouperFamillesMetiers(_topMetiersFinal);
@@ -17097,7 +17390,7 @@ function downloadRapport(){
     
     const _vfTxt = (data._refusFormation === 'aucune' && !m._formationRefusee && typeof _versFormationEnEmploiV3 === 'function') ? _versFormationEnEmploiV3(m.id) : '';
     const _vf = _vfTxt ? `<p class="body vers-formation" style="margin:12px 0 0;padding:12px 14px;border:1px solid #E8E1D6;border-radius:12px;background:#fff">${esc(_vfTxt)}</p>` : '';
-    return `<div class="metier ${_princ ? 'principal' : 'piste'}"><div class="mtete">Partie 2 · Vos métiers · @@MF@@ sur @@MN@@</div><div class="mpills"><span class="pill ${_princ ? 'ideal' : 'explo'}">${_rang}</span>${_raisonRang}</div><div class="mhead"><div><h3>${esc(m.titre)}</h3><div class="msec">${esc(m.secteur||'')}</div></div></div><div class="why-card"><div class="minilabel">Pourquoi vous</div><p class="why">${why}</p></div>${m._cadre ? `<div class="reserve"><b>Dans un autre cadre :</b> ${esc(_majuscule(m._cadre))} (orientation.ch). À vérifier : les horaires et les conditions selon le lieu et l'employeur.</div>` : ''}${reserve}${notesLot3}${resteAV}${journee}${marqs}${grid}<div class="mfoot">${hzChip}${jobChip}</div>${hzLine}${srcSal}${art32}${route}${_vf}${noteM}${useM}${_varM}${first}</div>`;
+    return `<div class="metier ${_princ ? 'principal' : 'piste'}"><div class="mtete">Partie 2 · Vos métiers · @@MF@@ sur @@MN@@</div><div class="mpills"><span class="pill ${_princ ? 'ideal' : 'explo'}">${_rang}</span>${_raisonRang}</div><div class="mhead"><div><h3>${esc(m.titre)}</h3><div class="msec">${esc(m.secteur||'')}</div></div></div><div class="why-card"><div class="minilabel">Pourquoi vous</div><p class="why">${why}</p></div>${m._cadre ? `<div class="reserve"><b>Dans un autre cadre :</b> ${esc(_majuscule(m._cadre))} (orientation.ch). À vérifier : les horaires et les conditions selon le lieu et l'employeur.</div>` : ''}${_htmlConditionsAcces(m, esc)}${reserve}${notesLot3}${resteAV}${journee}${marqs}${grid}<div class="mfoot">${hzChip}${jobChip}</div>${hzLine}${srcSal}${art32}${route}${_vf}${noteM}${useM}${_varM}${first}</div>`;
   };
   
   
