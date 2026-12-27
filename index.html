@@ -2759,7 +2759,7 @@ textarea.chat-input{
           <button class="chat-send" id="chat-send-btn" onclick="sendChatMsg()" title="Envoyer">↑</button>
         </div>
         <div class="chat-hint">Entrée pour envoyer · Maj+Entrée pour aller à la ligne</div>
-        <div class="chat-cookies"><a href="#" class="cyn-cookies-lien" onclick="_gaRouvrir();return false">Cookies</a></div>
+        <div class="chat-cookies"><span id="chat-garde">Gardé 48 h sur cet appareil</span> · <a href="#" class="cyn-cookies-lien" id="chat-garde-lien" onclick="_basculerGarde();return false">Ne pas garder</a> · <a href="#" class="cyn-cookies-lien" onclick="_gaRouvrir();return false">Cookies</a></div>
         
         <div id="chat-ai-notice" style="display:none;align-items:center;gap:8px;background:var(--c-coral-soft);border:1px solid transparent;border-radius:10px;padding:10px 14px;margin-top:8px;font-size:12px;color:#C6402F;">
           <span>⚡</span>
@@ -2936,6 +2936,7 @@ var _URL_PARAMS = (function () {
     modeleRapport: p.get('modeleRapport'),
     testToken:     p.get('testToken'),      
     entretien:     p.get('entretien'),      
+    utm_content:   p.get('utm_content'),    
     utm_source:    p.get('utm_source')      
   };
 })();
@@ -3109,12 +3110,14 @@ function gp(name){
   
   if(name==='preappel'||name==='landing'){
     try { _resetCv(); } catch(e){}
-    try { sessionStorage.removeItem(_REPORT_STASH_KEY); } catch(e){}
-    
-    try { _clearChatStash(); } catch(e){}
-    
-    try { sessionStorage.removeItem(_CHAT_FINI_KEY); } catch(e){}
     window._reportData = null;
+    _rapportPaye = null;
+    _entretienQuitte = true;   
+  }
+  
+  if(name==='preappel'){
+    try { sessionStorage.removeItem(_CHAT_FINI_KEY); } catch(e){}
+    try { _proposerRepriseChat(); } catch(e){}
   }
   if(name==='chat'){startChatMode();}
   if(name==='questionnaire'){resetQuiz();}
@@ -3394,8 +3397,8 @@ const LEGAL = {
   email: 'contact@cynthia-orientation.ch',   
   version: '2.1',
   maj: '26 septembre 2026',
-  conf_version: '2.3',          
-  conf_maj: '20 décembre 2026',
+  conf_version: '2.4',          
+  conf_maj: '27 décembre 2026',
   cgv_version: '1.2',          
   cgv_maj: '21 novembre 2026',
   for_juridique: 'Genève, Suisse'
@@ -3482,12 +3485,13 @@ function showModal(type){
       • Nous ne constituons aucun fichier de vos entretiens</p>
 
       <h4>Combien de temps c'est gardé</h4>
-      <p>Votre conversation n'est conservée nulle part sur nos serveurs : nous n'avons pas de base de données d'entretiens. Elle vit dans votre navigateur le temps de la session. Vous fermez l'onglet, elle disparaît. Votre rapport, c'est à vous de l'enregistrer si vous voulez le garder.</p>
+      <p>Votre conversation n'est conservée nulle part sur nos serveurs : nous n'avons pas de base de données d'entretiens. Elle reste sur votre appareil.</p>
+      <p>Pour que vous puissiez reprendre après un appel ou une page fermée, votre navigateur garde votre conversation, vos réponses au questionnaire, le texte de votre CV si vous en avez déposé un, puis votre rapport. Au-delà de <strong>48 heures</strong> après votre dernier passage, ils ne sont plus proposés, et ils sont effacés dès que le site est rouvert. « Recommencer » les efface tout de suite. Vous pouvez aussi refuser avec le lien « Ne pas garder », sous la conversation : tout disparaît alors quand vous fermez l'onglet. C'est ce que nous vous conseillons sur un appareil partagé. Votre rapport, c'est à vous de l'enregistrer en PDF si vous voulez le garder plus longtemps.</p>
       <p>Deux exceptions, avec votre accord explicite à chaque fois : si vous laissez votre email pour être recontacté 3 puis 6 mois après votre rapport, cette adresse et les dates de relance sont conservées <strong>213 jours</strong> puis supprimées automatiquement, que la relance ait eu lieu ou non. Si vous répondez à notre questionnaire de test, vos réponses sont conservées <strong>182 jours</strong> puis supprimées automatiquement. Seule exception : si vous acceptez explicitement que votre retour soit cité publiquement, cette citation précise (et elle seule, jamais le reste du questionnaire) est conservée à part, tant que vous ne demandez pas son retrait par email.</p>
       <p>Les notes de clarté que nous vous demandons avant l'entretien, après votre rapport, et dans la relance à 3 mois (voir ci-dessous) sont conservées <strong>3 ans</strong>, sous forme de nombres agrégés : c'est une mesure de preuve dans la durée, pas une donnée qu'il faudrait effacer, puisqu'elle ne peut être reliée à personne une fois votre onglet fermé.</p>
 
       <h4>Nos compteurs anonymes</h4>
-      <p>Nous enregistrons des totaux anonymes pour savoir si le service fonctionne : combien de visites le site a reçues et d'où elles viennent (seulement le nom du site d'où vous venez, par exemple LinkedIn ou Google, jamais la page précise), combien de personnes ont atteint chaque étape du parcours (par exemple le questionnaire ou le premier message), combien de conversations ont démarré dans la journée, combien sont allées jusqu'au bout, combien de rapports ont été produits, et en combien de temps. Ce sont des nombres, rien d'autre. Ces totaux ne contiennent aucun identifiant, aucun cookie de mesure, aucun mot de votre conversation, aucune adresse IP conservée. Avec eux, il nous est impossible de savoir qui a fait quoi, ni de relier deux visites entre elles. Nous saurons « douze rapports aujourd'hui », jamais « le vôtre ».</p>
+      <p>Nous enregistrons des totaux anonymes pour savoir si le service fonctionne : combien de visites le site a reçues et d'où elles viennent (seulement le nom du site d'où vous venez, par exemple LinkedIn ou Google, jamais la page précise ; et, si vous venez d'une de nos annonces, laquelle), combien de personnes ont atteint chaque étape du parcours (par exemple le questionnaire ou le premier message), combien de conversations ont démarré dans la journée, combien sont allées jusqu'au bout, combien de rapports ont été produits, et en combien de temps. Ce sont des nombres, rien d'autre. Ces totaux ne contiennent aucun identifiant, aucun cookie de mesure, aucun mot de votre conversation, aucune adresse IP conservée. Avec eux, il nous est impossible de savoir qui a fait quoi, ni de relier deux visites entre elles. Nous saurons « douze rapports aujourd'hui », jamais « le vôtre ».</p>
       <p>Une exception ciblée, à ce principe : avant l'entretien, puis une fois votre rapport ouvert, nous vous demandons sur dix à quel point vous voyez clair sur votre direction professionnelle. Pour savoir si ça progresse entre les deux, ces deux notes précises portent un identifiant tiré au hasard, sans lien avec vous : pas votre prénom, pas votre email, pas la référence de votre rapport. Il sert uniquement à savoir que les deux notes viennent de la même visite, et il disparaît avec votre onglet. La question posée dans la relance à 3 mois, elle, n'est reliée à rien du tout : c'est volontaire, pour rester la mesure la plus honnête des trois.</p>
 
       <h4>Google Analytics, seulement si vous l'acceptez</h4>
@@ -3499,7 +3503,7 @@ function showModal(type){
       <p>Changer d'avis : le lien « Cookies », en bas de l'accueil, avant et pendant l'entretien et sur l'écran du rapport, rouvre ce choix à tout moment. Retirer votre accord arrête la mesure et efface les cookies de Google Analytics sur votre appareil ; cela ne supprime pas les données déjà envoyées. Comme elles ne contiennent ni votre nom ni votre adresse e-mail, nous ne pouvons en général pas les retrouver pour une personne précise ; Google les efface à la fin de la durée de conservation.</p>
 
       <h4>Ce qui reste sur votre appareil</h4>
-      <p>Quelques éléments techniques sont enregistrés dans la mémoire de votre navigateur (par exemple un compteur, l'historique d'une discussion métier, votre choix sur Google Analytics et, si vous l'avez accepté, la date de dépôt de ses cookies et des repères pour ne pas compter deux fois la même étape ou la même commande, ou le fait que vous ayez payé). Vous pouvez tout effacer à tout moment en supprimant les données de ce site dans votre navigateur.</p>
+      <p>Quelques éléments techniques sont enregistrés dans la mémoire de votre navigateur (par exemple votre entretien et votre rapport pendant 48 heures au plus, un compteur, l'historique d'une discussion métier, votre choix sur Google Analytics et, si vous l'avez accepté, la date de dépôt de ses cookies et des repères pour ne pas compter deux fois la même étape ou la même commande, ou le fait que vous ayez payé). Vous pouvez tout effacer à tout moment en supprimant les données de ce site dans votre navigateur.</p>
 
       <h4>Transferts hors de Suisse</h4>
       <p>Les prestataires d'intelligence artificielle cités plus haut sont établis aux États-Unis. Ces transferts s'appuient sur les garanties contractuelles proposées par ces prestataires (clauses de protection des données). Si cela vous pose problème, n'utilisez pas le service.</p>
@@ -10591,6 +10595,7 @@ async function startChatMode() {
   _detresseMontree = false;
   _sujetsDemandes = _nouveauxSujetsDemandes();
   _etatV3 = _nouvelEtatV3();
+  _entretienQuitte = false; _stashStable = null; _rapportPaye = null;
   
   _rapportEnCours = null;
   window._reportData = null;
@@ -10626,6 +10631,8 @@ async function startChatMode() {
   const btn = document.getElementById('chat-send-btn');
   if (input) { input.disabled = false; input.focus(); }
   if (btn) btn.disabled = false;
+
+  try { _stashChat(); } catch (e) {}   
 
   
   try { _compter('conversation'); } catch (e) {}
@@ -11120,12 +11127,25 @@ function _envoyerCompteurSuivant() {
     setTimeout(suite, 4000);
   } catch (e) { suite(); }
 }
+
+var _PUBS = ['a', 'b'], _pubMemoire = null;
+function _pubOrigine() {
+  var v = (typeof _URL_PARAMS !== 'undefined' && _URL_PARAMS && _URL_PARAMS.utm_content) || _pubMemoire;
+  if (!v) { try { v = sessionStorage.getItem('cyn_pub'); } catch (e) {} }
+  v = String(v || '').toLowerCase();
+  if (_PUBS.indexOf(v) === -1) return null;
+  if (_pubMemoire !== v) { _pubMemoire = v; try { sessionStorage.setItem('cyn_pub', v); } catch (e) {} }
+  return v;
+}
+function _remettrePub(v) { if (_PUBS.indexOf(v) !== -1 && !_pubOrigine()) { _pubMemoire = v; try { sessionStorage.setItem('cyn_pub', v); } catch (e) {} } }
 function _compter(type, secondes, src) {
   try {
     if (!GROQ_PROXY_URL || GROQ_PROXY_URL.includes('VOTRE_SUBDOMAIN')) return;
     var corps = { type: type };
     if (typeof secondes === 'number' && isFinite(secondes)) corps.s = Math.round(secondes);
     if (src) corps.src = src;
+    var pub = null; try { pub = _pubOrigine(); } catch (e) {}
+    if (pub) corps.pub = pub;
     _fileCompteur.push(corps);
     _envoyerCompteurSuivant();
   } catch (e) {  }
@@ -11616,7 +11636,7 @@ function _progEchec(libelle) {
   b.style.opacity = '1';
 }
 
-function doEndChat() {
+function doEndChat(reouvert) {   
   document.getElementById('end-modal-bg').classList.remove('show');
   gp('confirm');
   window._reportData = null;
@@ -11626,7 +11646,8 @@ function doEndChat() {
   try { _progDemarrer(); } catch (e) {
     if (btn) { btn.disabled = true; btn.style.opacity = '.5'; btn.style.pointerEvents = 'none'; btn.innerHTML = '⏳ Génération en cours…'; }
   }
-  try { if (_modeV3()) _attenteDemarrer(); } catch (e) {}
+  if (reouvert) { const s = document.getElementById('conf-sub'); if (s) s.textContent = 'Votre rapport est prêt.'; }
+  else try { if (_modeV3()) _attenteDemarrer(); } catch (e) {}
   if (loadDiv) loadDiv.style.display = 'none';
 
   const _tDebutRapport = Date.now();
@@ -11641,8 +11662,9 @@ function doEndChat() {
       if (!data || !Array.isArray(data.top_metiers) || !data.top_metiers.length) {
         throw new Error('rapport-vide');
       }
-      _compter('rapport', (Date.now() - _tDebutRapport) / 1000);
+      if (!reouvert) _compter('rapport', (Date.now() - _tDebutRapport) / 1000);
       { var _seenM = {}; data.top_metiers = data.top_metiers.filter(function(m){ var k = ((m && (m.id || m.titre)) || '').toString().toLowerCase().trim(); if (!k || _seenM[k]) return false; _seenM[k] = 1; return true; }); }
+      if (reouvert) window._reportData = data; else
       window._reportData = _purgerFragmentsCasses(_corrigerRapport24oct(_corrigerRapport19oct(_verifierChampsLibres(_verifierAucuneEcheance(_garantirConcretementFormateur(_garantirRessourcesMinimales(_purgerFormationDesResumes(_corrigerLangueProfond(deepStripDash(_corrigerTypeChangement(_verifierIdsLibres(_verifierFrontalier(_verifierUrls(_verifierGuichets(_verifierPoleEmploi(_verifierHeuresParMetier(_marquerCitationTraduite(_retirerCitationForteQuestion(_verifierChiffres(_verifierAffirmationsMarche(_neutraliserPasEncoreProfond(_verifierFormulesLegales(_verifierArticle32Titres(_purgerAgesInventes(_retirerMetaRaisonnementProfond(data), _agesReellementDits())))))))))))))))))))))))));
       _signalerMontantsDouteux(window._reportData);
       if (loadDiv) loadDiv.style.display = 'none';
@@ -11677,6 +11699,7 @@ function doEndChat() {
       } catch (uiErr) {
         console.error('[CYNTH] Rendu post-rapport en échec — le rapport lui-même est intact, seul l\'affichage des cartes a un problème :', uiErr);
       }
+      if (reouvert) { try { _afficherApercu(); } catch (e) {} }
       showToast('✅','Votre rapport est prêt !','success',5000);
     })
     .catch(e => {
@@ -11685,7 +11708,7 @@ function doEndChat() {
       _compter('rapport_repli', (Date.now() - _tDebutRapport) / 1000);
       window._reportData = null;
       
-      try { _marquerEntretienTermine(); } catch (e2) {}
+      try { _stashChat(); } catch (e2) {}
       if (loadDiv) loadDiv.style.display = 'none';
       
       var _rGratuitEchec = (typeof CONFIG !== 'undefined' && CONFIG.RAPPORT_GRATUIT);
@@ -11747,6 +11770,7 @@ function _introBoussole() {
   try {
     const el = document.getElementById('bq-intro');
     if (!el || _introDejaVue()) return;
+    if (document.getElementById('cyn-reprise')) return;   
     _bqIntroMemoire = true;
     try { localStorage.setItem(_BQ_INTRO_KEY, '1'); } catch (e) {}
     el.classList.remove('ferme', 'joue');
@@ -19894,7 +19918,8 @@ function _orientationRechercheUrl(intitule) {
 const STRIPE_PRODUCT_PRICE = CONFIG.PRIX_RAPPORT.toFixed(2);
 
 
-function utilisateurAPaye() { return hasPaidReport(); }
+
+function utilisateurAPaye() { return hasPaidReport() || !!(_rapportPaye && window._reportData); }
 
 
 
@@ -19939,25 +19964,93 @@ const _REPORT_STASH_KEY = 'cynthia_report_stash';
 
 const _REPORT_CTX_KEY = 'cynthia_report_ctx';
 
+
+const _GARDE_KEY = 'cynthia_garde';
+const _GARDE_MAX_AGE = 48 * 60 * 60 * 1000;
+var _entretienQuitte = false;   
+var _rapportPaye = null;        
+function _gardeRefusee() { try { return localStorage.getItem(_GARDE_KEY) === 'non'; } catch (e) { return false; } }
+function _memoLire(k) {
+  var v = null;
+  try { v = sessionStorage.getItem(k); } catch (e) {}
+  if (v === null || v === undefined) { try { v = localStorage.getItem(k); } catch (e) {} }
+  return v || null;
+}
+function _memoEffacer(k) {
+  try { sessionStorage.removeItem(k); } catch (e) {}
+  try { localStorage.removeItem(k); } catch (e) {}
+}
+
+function _memoEcrire(k, v) {
+  if (!_gardeRefusee()) {
+    try { localStorage.setItem(k, v); try { sessionStorage.removeItem(k); } catch (e) {} return; } catch (e) {}
+  }
+  try { localStorage.removeItem(k); } catch (e) {}
+  sessionStorage.setItem(k, v);
+}
+function _majLienGarde() {
+  var t = document.getElementById('chat-garde'), l = document.getElementById('chat-garde-lien'), non = _gardeRefusee();
+  if (t) t.textContent = non ? 'Effacé quand vous fermez la page' : 'Gardé 48 h sur cet appareil';
+  if (l) l.textContent = non ? 'Garder 48 h' : 'Ne pas garder';
+}
+function _basculerGarde() {
+  var non = _gardeRefusee();
+  try { if (non) localStorage.removeItem(_GARDE_KEY); else localStorage.setItem(_GARDE_KEY, 'non'); } catch (e) {}
+  [_CHAT_STASH_KEY, _REPORT_STASH_KEY, _REPORT_CTX_KEY].forEach(function (k) {
+    try { var v = _memoLire(k); if (v) _memoEcrire(k, v); } catch (e) {}
+  });
+  _majLienGarde();
+}
+document.addEventListener('DOMContentLoaded', _majLienGarde);
+
+
+function _etatV3AGarder() {
+  return Object.assign({}, _etatV3, { miroirPromesse: undefined, miroirLance: !!_etatV3.miroirPromesse });
+}
+function _remettreEtatV3(e) {
+  if (!e || typeof e !== 'object') return;
+  var lance = !!e.miroirLance;
+  _etatV3 = Object.assign(_nouvelEtatV3(), e);
+  delete _etatV3.miroirLance; delete _etatV3.miroirPromesse;
+  if (lance && _etatV3.miroirFini) _etatV3.miroirPromesse = Promise.resolve();
+  else if (lance) { try { _lancerSelectionMiroirV3(); } catch (x) {} }   
+}
+
+function _effacerRapportGarde() { _memoEffacer(_REPORT_STASH_KEY); _memoEffacer(_REPORT_CTX_KEY); }
 function _stashReport() {
   try {
     if (window._reportData) {
-      sessionStorage.setItem(_REPORT_STASH_KEY, JSON.stringify(window._reportData));
-      sessionStorage.setItem(_REPORT_CTX_KEY, JSON.stringify({ quizAnswers: quizAnswers, chatHistory: chatHistory }));
+      _memoEcrire(_REPORT_STASH_KEY, JSON.stringify(window._reportData));
+      _memoEcrire(_REPORT_CTX_KEY, JSON.stringify({ quizAnswers: quizAnswers, chatHistory: chatHistory, chatProfile: chatProfile,
+        etatV3: _etatV3AGarder(), ts: Date.now(), paye: _rapportPaye, pub: _pubOrigine() }));
     }
   } catch (e) { console.warn('stash report:', e.message); }
+}
+
+function _rapportGarde() {
+  try {
+    if (!_memoLire(_REPORT_STASH_KEY)) return null;
+    const ctx = JSON.parse(_memoLire(_REPORT_CTX_KEY) || 'null') || {};
+    if (ctx.ts && (Date.now() - ctx.ts) > _GARDE_MAX_AGE) { _effacerRapportGarde(); return null; }
+    return ctx;
+  } catch (e) { return null; }
 }
 
 function _restoreReport() {
   try {
     if (window._reportData) return true;         
-    const raw = sessionStorage.getItem(_REPORT_STASH_KEY);
-    if (!raw) return false;
-    window._reportData = JSON.parse(raw);
+    const ctx = _rapportGarde();
+    if (!ctx) return false;
+    window._reportData = JSON.parse(_memoLire(_REPORT_STASH_KEY));
     try {
-      const ctx = JSON.parse(sessionStorage.getItem(_REPORT_CTX_KEY) || 'null');
-      if (ctx && ctx.quizAnswers) quizAnswers = Object.assign({}, quizAnswers, ctx.quizAnswers);
-      if (ctx && Array.isArray(ctx.chatHistory) && !(Array.isArray(chatHistory) && chatHistory.length)) chatHistory = ctx.chatHistory;
+      if (ctx.quizAnswers) quizAnswers = Object.assign({}, quizAnswers, ctx.quizAnswers);
+      if (Array.isArray(ctx.chatHistory) && !(Array.isArray(chatHistory) && chatHistory.length)) {
+        chatHistory = ctx.chatHistory;
+        if (ctx.chatProfile) chatProfile = ctx.chatProfile;
+        _remettreEtatV3(ctx.etatV3 ? Object.assign({}, ctx.etatV3, { miroirLance: false }) : null);   
+      }
+      _rapportPaye = ctx.paye || null;
+      _remettrePub(ctx.pub);
     } catch (e) {}
     return !!window._reportData;
   } catch (e) { return false; }
@@ -19979,14 +20072,24 @@ function _marquerEntretienTermine() {
   try { sessionStorage.setItem(_CHAT_FINI_KEY, '1'); } catch (e) {}
   try { _clearChatStash(); } catch (e) {}
 }
-const _CHAT_STASH_MAX_AGE = 6 * 60 * 60 * 1000; 
+const _CHAT_STASH_MAX_AGE = _GARDE_MAX_AGE; 
 
 
+var _stashStable = null;   
 function _stashChat() {
   try {
-    if (!Array.isArray(chatHistory) || chatHistory.length < 2) return; 
+    if (_entretienQuitte) return;            
+    if (!Array.isArray(chatHistory) || !chatHistory.length) return;
+    
+    if (chatHistory.length < 2 && !(quizAnswers && quizAnswers.situation)) return;
     if (_entretienTermine()) return; 
-    sessionStorage.setItem(_CHAT_STASH_KEY, JSON.stringify({
+    const dernier = chatHistory[chatHistory.length - 1] || {};
+    const saisie = ((document.getElementById('chat-input') || {}).value || '');
+    if (dernier.role === 'user' && chatWaiting && _stashStable) {
+      _memoEcrire(_CHAT_STASH_KEY, JSON.stringify(Object.assign(JSON.parse(_stashStable), { ts: Date.now(), brouillon: String(dernier.content || '') })));
+      return;
+    }
+    _stashStable = JSON.stringify({
       v: 1,
       ts: Date.now(),
       chatHistory: chatHistory,
@@ -20004,25 +20107,33 @@ function _stashChat() {
       _synthesisDone: _synthesisDone,
       _fbPostTurn: _fbPostTurn,
       _synthMetiers: _synthMetiers,
-      _cvText: (typeof _cvText === 'string' ? _cvText : '')
-    }));
+      _synthPistesBrutes: _synthPistesBrutes,
+      _detresseMontree: _detresseMontree,
+      _cvText: (typeof _cvText === 'string' ? _cvText : ''),
+      quizAnswers: quizAnswers,
+      _sujetsDemandes: _sujetsDemandes,
+      etatV3: _etatV3AGarder(),
+      pub: _pubOrigine(),
+      brouillon: saisie
+    });
+    _memoEcrire(_CHAT_STASH_KEY, _stashStable);
   } catch (e) {  }
 }
 
 
 function _peekStashedChat() {
   try {
-    const raw = sessionStorage.getItem(_CHAT_STASH_KEY);
+    const raw = _memoLire(_CHAT_STASH_KEY);
     if (!raw) return null;
     const d = JSON.parse(raw);
-    if (!d || d.v !== 1 || !Array.isArray(d.chatHistory) || d.chatHistory.length < 2) return null;
+    if (!d || d.v !== 1 || !Array.isArray(d.chatHistory) || !d.chatHistory.length) return null;
     if (!d.ts || (Date.now() - d.ts) > _CHAT_STASH_MAX_AGE) { _clearChatStash(); return null; }
     return d;
   } catch (e) { return null; }
 }
 
 function _clearChatStash() {
-  try { sessionStorage.removeItem(_CHAT_STASH_KEY); } catch (e) {}
+  _memoEffacer(_CHAT_STASH_KEY);
 }
 
 
@@ -20047,6 +20158,15 @@ function _restoreChat() {
     _synthMetiers        = d._synthMetiers || null;
     _fbUsed              = new Set();
     if (typeof d._cvText === 'string') _cvText = d._cvText;
+    _synthPistesBrutes   = d._synthPistesBrutes || 0;
+    _detresseMontree     = !!d._detresseMontree;
+    if (d.quizAnswers)     quizAnswers = Object.assign({}, quizAnswers, d.quizAnswers);
+    if (d._sujetsDemandes) _sujetsDemandes = Object.assign(_nouveauxSujetsDemandes(), d._sujetsDemandes);
+    _remettreEtatV3(d.etatV3);
+    _remettrePub(d.pub);
+    _entretienQuitte = false;
+    _stashStable = JSON.stringify(d);
+    try { const n = document.getElementById('inp-name'); if (n && !n.value && chatProfile.prenom) n.value = chatProfile.prenom; } catch (e) {}
     chatWaiting = false; 
 
     
@@ -20059,10 +20179,19 @@ function _restoreChat() {
     
     try {
       if (synthesisFired) {
-        const b = document.getElementById('btn-mon-rapport') || document.getElementById('btn-terminer');
+        const b = document.getElementById('chat-end-btn');   
         if (b) b.classList.add('ready');
       }
     } catch (e) {}
+    
+    try {
+      const inp = document.getElementById('chat-input'), env = document.getElementById('chat-send-btn');
+      if (inp) { inp.disabled = false; inp.value = d.brouillon || ''; if (inp.value) _autoGrandirSaisie(inp); }
+      if (env) env.disabled = false;
+    } catch (e) {}
+    
+    const _enBas = function () { try { const f = document.getElementById('chat-msgs'); if (!f) return; f.style.scrollBehavior = 'auto'; f.scrollTop = f.scrollHeight; f.style.scrollBehavior = ''; } catch (e) {} };   
+    _enBas(); setTimeout(_enBas, 120); setTimeout(_enBas, 600);
 
     try { updatePhaseIndicator(); } catch (e) {}
     return true;
@@ -20073,13 +20202,29 @@ function _restoreChat() {
 }
 
 
+function _rouvrirRapport() {
+  if (!_restoreReport()) { try { gp('preappel'); } catch (e) {} return; }
+  _entretienQuitte = false;
+  _rapportEnCours = _ajouterVivantV3(window._reportData).then(function (d) { try { if (window._reportData === d) _stashReport(); } catch (e) {} return d; });
+  try { sessionStorage.setItem(_CHAT_FINI_KEY, '1'); } catch (e) {}
+  doEndChat(true);
+}
+
+
 function _proposerRepriseChat() {
+  if (document.getElementById('cyn-reprise')) return true;
+  const rapport = _rapportGarde();
   
-  if (_entretienTermine()) { _clearChatStash(); return false; }
-  const d = _peekStashedChat();
-  if (!d) return false;
-  const nbUser = d.chatHistory.filter(function (m) { return m && m.role === 'user'; }).length;
-  if (nbUser < 1) { _clearChatStash(); return false; }
+  if (rapport || _entretienTermine()) _clearChatStash();
+  const d = rapport ? null : _peekStashedChat();
+  if (!rapport && !d) return false;
+  const nbUser = d ? d.chatHistory.filter(function (m) { return m && m.role === 'user'; }).length : 0;
+  if (d && nbUser < 1 && !(d.quizAnswers && d.quizAnswers.situation)) { _clearChatStash(); return false; }
+  const titre = rapport ? 'Votre rapport est prêt' : 'Vous avez un entretien en cours';
+  const texte = (rapport ? 'Il est gardé sur cet appareil. Vous pouvez le retrouver, ou l\'effacer et recommencer.'
+    : nbUser < 1 ? 'Vos réponses au questionnaire sont gardées. Vous pouvez commencer la conversation avec Cynthia tout de suite.'
+    : 'Vous aviez échangé ' + nbUser + ' message' + (nbUser > 1 ? 's' : '') + ' avec Cynthia. Vous pouvez reprendre où vous en étiez.')
+    + (rapport ? '' : ' Recommencer efface ce qui est gardé.');
 
   const box = document.createElement('div');
   box.id = 'cyn-reprise';
@@ -20089,11 +20234,11 @@ function _proposerRepriseChat() {
   box.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(14,42,36,.72);display:flex;align-items:center;justify-content:center;padding:20px';
   box.innerHTML =
     '<div style="background:var(--cream,#FAF6EF);color:var(--c-ink,#14201C);max-width:440px;width:100%;border-radius:18px;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.28)">' +
-      '<h3 id="cyn-reprise-t" style="margin:0 0 10px;font-size:1.15rem;line-height:1.35">Vous avez un entretien en cours</h3>' +
-      '<p style="margin:0 0 18px;font-size:.95rem;line-height:1.55;opacity:.85">Vous aviez échangé ' + nbUser + ' message' + (nbUser > 1 ? 's' : '') + ' avec Cynthia. Vous pouvez reprendre où vous en étiez, ou repartir de zéro.</p>' +
+      '<h3 id="cyn-reprise-t" style="margin:0 0 10px;font-size:1.15rem;line-height:1.35">' + titre + '</h3>' +
+      '<p style="margin:0 0 18px;font-size:.95rem;line-height:1.55;opacity:.85">' + texte + '</p>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
-        '<button type="button" id="cyn-reprise-oui" style="flex:1;min-width:150px;cursor:pointer;font:inherit;font-weight:600;border:none;border-radius:11px;padding:13px 16px;background:var(--c-emerald-d,#0E5C46);color:#fff">Reprendre l\'entretien</button>' +
-        '<button type="button" id="cyn-reprise-non" style="flex:1;min-width:150px;cursor:pointer;font:inherit;font-weight:600;border:1px solid rgba(20,32,28,.28);border-radius:11px;padding:13px 16px;background:transparent;color:inherit">Recommencer</button>' +
+        '<button type="button" id="cyn-reprise-oui" style="flex:1;min-width:150px;cursor:pointer;font:inherit;font-weight:600;border:none;border-radius:11px;padding:13px 16px;background:var(--c-emerald-d,#0E5C46);color:#fff">' + (rapport ? 'Retrouver mon rapport' : 'Reprendre l\'entretien') + '</button>' +
+        '<button type="button" id="cyn-reprise-non" style="flex:1;min-width:150px;cursor:pointer;font:inherit;font-weight:600;border:1px solid rgba(20,32,28,.28);border-radius:11px;padding:13px 16px;background:transparent;color:inherit">' + (rapport ? 'Effacer et recommencer' : 'Recommencer') + '</button>' +
       '</div>' +
     '</div>';
   document.body.appendChild(box);
@@ -20101,6 +20246,7 @@ function _proposerRepriseChat() {
   const fermer = function () { try { box.remove(); } catch (e) {} };
   box.querySelector('#cyn-reprise-oui').addEventListener('click', function () {
     fermer();
+    if (rapport) { _rouvrirRapport(); return; }
     try {
       document.querySelectorAll('.page').forEach(function (p) { p.classList.remove('on'); });
       const pg = document.getElementById('page-chat');
@@ -20111,16 +20257,19 @@ function _proposerRepriseChat() {
   });
   box.querySelector('#cyn-reprise-non').addEventListener('click', function () {
     _clearChatStash();
+    _effacerRapportGarde();
     fermer();
+    
+    try { const p = document.getElementById('page-preappel'); if (p && p.classList.contains('on')) _introBoussole(); } catch (e) {}
   });
   return true;
 }
 
 
 document.addEventListener('visibilitychange', function () {
-  if (document.visibilityState === 'hidden') _stashChat();
+  if (document.visibilityState === 'hidden') { _stashChat(); _stashReport(); }
 });
-window.addEventListener('pagehide', _stashChat);
+window.addEventListener('pagehide', function () { _stashChat(); _stashReport(); });
 
 
 
@@ -20240,6 +20389,7 @@ var _stripeJustSucceeded = false;
 var _paiementParCarte = false;   
 
 
+var _retourStripe = false;   
 async function checkStripeReturn() {
   
   
@@ -20250,6 +20400,7 @@ async function checkStripeReturn() {
 
   
   _URL_PARAMS.payment = null;
+  _retourStripe = true;
   history.replaceState(null, '', window.location.pathname + '#confirm');
 
   
@@ -20278,6 +20429,7 @@ async function checkStripeReturn() {
       try { _compter('paiement'); } catch (e) {}
       try { _gaAchat(data); } catch (e) {}   
       const _ok = _restoreReport();
+      if (_ok) { _rapportPaye = sessionId; _stashReport(); }   
 
       const btnDl = document.getElementById('btn-download-rapport');
       const pBtn  = document.getElementById('btn-premium');
@@ -20320,7 +20472,7 @@ function _tenterRepriseChat() {
   try {
     
     if (document.getElementById('cyn-reprise')) return;   
-    if (window._reportData) return;                       
+    if (window._reportData || _retourStripe) return;      
     if (_URL_PARAMS && _URL_PARAMS.payment) return;
     _proposerRepriseChat();
   } catch (e) {}
