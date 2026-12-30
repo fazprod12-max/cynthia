@@ -2075,6 +2075,7 @@ textarea.chat-input{
 #page-landing .ac .ac-hgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:64px;align-items:center}
 #page-landing .ac .ac-hero h1{font-size:clamp(2.6rem,6vw,4.75rem);font-weight:600;margin:0}
 #page-landing .ac .ac-hero h1 span{color:var(--ac-acc)}
+#page-landing .ac-q-place{display:none}#page-landing.ac-entree-place .ac-q-place{display:block}
 #page-landing .ac .ac-lead{margin-top:24px;font-size:1.2rem;color:var(--ac-ink2);max-width:34ch;opacity:1;transform:none}
 #page-landing .ac .ac-cta{margin-top:32px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 #page-landing .ac .ac-proof{margin-top:36px;padding-top:24px;border-top:1px solid var(--ac-line);max-width:460px}
@@ -2218,7 +2219,7 @@ textarea.chat-input{
     </div>
   </div></nav>
 
-  <section class="lp-hero ac-hero"><div class="ac-wrap ac-hgrid">
+  <section class="lp-hero ac-hero" data-place-ouverte="non"><div class="ac-wrap ac-hgrid">
     <div>
       <h1>Vous savez que ça doit changer. <span>Reste à savoir vers quoi.</span></h1>
       <p class="lp-lead ac-lead">Racontez votre parcours à Cynthia, qui pose les bonnes questions. Vous repartez avec des pistes de métiers suisses, leurs salaires, et un premier pas concret.</p>
@@ -2230,6 +2231,22 @@ textarea.chat-input{
         <blockquote>Le rapport n'a pas essayé de me faire changer de métier. Il a vu que c'était l'environnement, pas le métier. Personne ne m'avait dit ça.</blockquote>
         <figcaption>Thomas, a testé Cynth.IA</figcaption>
       </figure>
+      
+      <script>
+      (function () {
+        try {
+          var u = new URLSearchParams(location.search), h = document.querySelector('#page-landing .ac-hero'), v = u.get('utm_content');
+          if (!v) { try { v = sessionStorage.getItem('cyn_pub'); } catch (e) {} }
+          var ici = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && u.get('entretien') === 'place';
+          if (String(v || '').toLowerCase() !== 'b' || !(ici || h.getAttribute('data-place-ouverte') === 'oui')) return;
+          document.getElementById('page-landing').classList.add('ac-entree-place');
+          h.querySelector('h1').innerHTML = 'Quelle est votre vraie place <span>en&nbsp;Suisse&nbsp;?</span>';
+          h.querySelector('.ac-lead').textContent = "Que vous ayez déjà une idée de métier ou aucune, racontez votre parcours à Cynthia. Elle vous dit franchement ce qui vous irait ici, ce que ça paie, le diplôme qu'il faut, et par où commencer.";
+          h.querySelector('.ac-proof blockquote').textContent = "Honnêtement, je suis enfin sûr que la voie que j'ai choisie est bien la bonne. Maintenant j'ai un plan pour viser le sommet.";
+          h.querySelector('.ac-proof figcaption').textContent = 'Dylan, a testé Cynth.IA';
+        } catch (e) {}
+      })();
+      </script>
     </div>
     <figure class="ac-shot">
       <a href="rapport_extrait_metier.png" target="_blank" rel="noopener"><img src="rapport_extrait_metier.png" width="1040" height="5820" alt="Fiche métier d'un rapport Cynthia : Assistant·e en pharmacie, vous ressemble fortement, pourquoi vous, votre journée, salaire de départ CHF 4 100 brut par mois, formation et embauche"></a>
@@ -2317,6 +2334,7 @@ textarea.chat-input{
       </div>
       <div class="ac-faq" id="lp-franc">
         <details open><summary>Oui, Cynthia est une intelligence artificielle</summary><p>C'est pour ça qu'elle est là ce soir à 23h, sans rendez-vous et sans liste d'attente.</p></details>
+        <details class="ac-q-place"><summary>Et si mon diplôme vient d'un autre pays&nbsp;?</summary><p>Certains métiers sont libres en Suisse, d'autres demandent de faire reconnaître son diplôme. Pendant l'entretien, Cynthia vous dit ce qu'il en est quand le site officiel de la Confédération le précise, et à qui vous adresser. Quand elle ne sait pas, elle vous le dit aussi.</p></details>
         <details><summary>Elle regarde vos réponses en face</summary><p>Votre entourage vous encourage, c'est normal. Cynthia, elle, regarde vos réponses en face. Si une piste ne tient pas, elle le dit maintenant. Pas dans deux ans.</p></details>
         <details><summary>Pourquoi pas une IA généraliste&nbsp;?</summary><p>Une IA généraliste répond de mémoire : elle peut vous donner un salaire ou une formation sans source. Cynthia, elle, ne peut pas inventer un métier qui n'existe pas. Chaque piste vient d'une base de fiches suisses vérifiées à l'avance, avec un vrai salaire, une vraie source et sa date, et la voie suisse pour y arriver (CFC, AFP, brevet fédéral). Le choix se fait dans cette base, jamais au hasard, et le rapport est contrôlé avant de vous être livré.</p></details>
         <details><summary>Elle ne remplace pas un conseiller agréé</summary><p>Ni viamia, ni l'ORP, ni un bilan de compétences. Elle vous prépare à ces rendez-vous-là, avec déjà vos mots pour ce que vous savez faire et ce que vous cherchez.</p></details>
@@ -2826,7 +2844,7 @@ textarea.chat-input{
       </div>
       <div id="att-merci" class="att-merci" hidden>
         <h3 id="att-merci-titre">Merci pour vos réponses.</h3>
-        <p class="conf-sub" id="att-merci-sous" style="margin-bottom:0">Votre rapport arrive dans quelques secondes.</p>
+        <p class="conf-sub" id="att-merci-sous" style="margin-bottom:0">Votre rapport arrive. Gardez cette page ouverte.</p>
         <div id="att-pas" class="att-pas" hidden>
           <div class="att-pas-l">Votre premier pas, choisi par vous</div>
           <q id="att-pas-texte"></q>
@@ -7593,6 +7611,7 @@ function _estRefusV3(rep) {
 
 function _refusPlusJamaisV3(affirmee) {
   try {
+    if (_etatV3 && _etatV3.place) return _etatV3.place.plusJamais && _estRefusV3(_etatV3.place.plusJamais) ? _etatV3.place.plusJamais : '';
     if (!_etatV3 || !_etatV3.plusJamaisTour) return '';
     var r = affirmee ? _reponseAffirmeeV3(_etatV3.plusJamaisTour) : _reponseAuTourV3(_etatV3.plusJamaisTour);
     return r && _estRefusV3(r) ? r : '';
@@ -8659,6 +8678,7 @@ function _journeeNoteeV3(n) {
 function _choixMiroirIdsV3() {
   var vide = { aime: [], rejete: [], reaction: '' };
   try {
+    if (_etatV3.place) return { aime: _etatV3.place.choisis.concat(_etatV3.place.regarder), rejete: _etatV3.place.rejete.slice(), reaction: '' };   
     var fam = _etatV3.miroirChoix, rea = _etatV3.miroirReaction;
     if (!fam || !fam.length || !rea) return vide;
     var l = _lireReactionMiroirV3(rea, fam.length);
@@ -8675,6 +8695,7 @@ function _alignerSelectionMiroirV3(retenus) {
   if (!Array.isArray(retenus) || (!c.aime.length && !c.rejete.length)) return retenus;
   for (var i = retenus.length - 1; i >= 0; i--) if (retenus[i] && c.rejete.indexOf(retenus[i].id) !== -1) retenus.splice(i, 1);
   if (!c.aime.length) return retenus;
+  if (_etatV3.place) return _alignerSelectionPlaceV3(retenus, c.aime);
   var preuves = retenus._preuvesValidees instanceof Map ? retenus._preuvesValidees : (retenus._preuvesValidees = new Map());
   var nr = _normaliserTexte(c.reaction), num = null, max = 0;
   preuves.forEach(function (p, n) { max = Math.max(max, n); if (!num && p && p.citation && nr.indexOf(_normaliserTexte(p.citation).trim()) !== -1) num = n; });
@@ -8688,6 +8709,20 @@ function _alignerSelectionMiroirV3(retenus) {
     var pu = (m._preuvesUtilisees || []).filter(function (p) { return p && p.num !== num; });
     retenus.unshift(Object.assign({}, m, { _preuvesUtilisees: [preuve].concat(pu), _famille: _FAM_ENVIE, _choixMiroir: true,
       _raisonChoix: m._raisonChoix || 'Journée choisie pendant l’entretien.' }));
+  });
+  return retenus;
+}
+
+function _alignerSelectionPlaceV3(retenus, ids) {
+  var preuves = retenus._preuvesValidees instanceof Map ? retenus._preuvesValidees : (retenus._preuvesValidees = new Map()), max = 0;
+  preuves.forEach(function (p, n) { max = Math.max(max, n); });
+  ids.slice().reverse().forEach(function (id) {
+    var k = retenus.findIndex(function (m) { return m && m.id === id; });
+    var m = k > -1 ? retenus.splice(k, 1)[0] : METIERS_DB.find(function (f) { return f.id === id; });
+    if (!m) return;
+    var mots = _etatV3.place.raisons[id] || '', num = ++max, regarde = _aRegarderV3(id);
+    preuves.set(num, { texte: mots ? 'Vous avez dit, en parlant de ce métier : « ' + mots.slice(0, 180) + ' ».' : regarde ? 'Cette piste est sortie de votre conversation.' : 'Vous avez choisi ce métier pendant la conversation.', citation: mots.slice(0, 300), domaineEnvie: null, origine: 'messages' });
+    retenus.unshift(Object.assign({}, m, { _preuvesUtilisees: [Object.assign({ num: num }, preuves.get(num))].concat(m._preuvesUtilisees || []), _famille: _FAM_ENVIE, _choixMiroir: true, _raisonChoix: m._raisonChoix || (regarde ? 'Piste à regarder, sortie de la conversation.' : 'Métier choisi pendant la conversation.') }));
   });
   return retenus;
 }
@@ -8750,6 +8785,11 @@ function _reveleV3() {
   try {
     if (!_modeV3()) return null;
     var e = _etatV3, r = {};
+    if (e.place) {
+      var _idC = e.place.choisis[0] || e.place.regarder[0], _fC = _idC && METIERS_DB.find(function (m) { return m.id === _idC; });
+      if (_fC) r.choix = { titre: _fC.titre, reaction: e.place.raisons[_idC] || '', regarder: _aRegarderV3(_idC) };
+      else if (e.place.autres[0]) r.choix = { titre: e.place.autres[0], reaction: '', horsBase: true };
+    }
     if (e.filRougeValide) {
       var h = _filRougeHypotheseV3(e.filRougeValide);   
       if (h) r.filRouge = h;
@@ -8764,7 +8804,7 @@ function _reveleV3() {
     
     var _vraie = function (t) { return t && t.split(/\s+/).length >= 3 && !/^\s*(rien|je (ne )?sais pas|je sais pas|aucune id[ée]e|pas grand[- ]chose)\b/i.test(t); };
     
-    var _ai = _reponseAffirmeeV3(e.aimeTour), _pj = _refusPlusJamaisV3(true);
+    var _ai = e.place ? (e.place.dehors || e.place.allume) : _reponseAffirmeeV3(e.aimeTour), _pj = _refusPlusJamaisV3(true);
     if (_vraie(_ai)) r.aime = _ai;
     if (_vraie(_pj)) r.plusJamais = _pj;
     if (r.journee) { r.journee.reaction = _sansQuestionsPersonne(r.journee.reaction); }
@@ -8875,7 +8915,7 @@ function _exclureAncienMetierV3(liste) {
 
 function _blocAimePlusJamaisV3() {
   var a = '', p = '';
-  try { a = _reponseAuTourV3(_etatV3.aimeTour); p = _refusPlusJamaisV3(false); } catch (e) {}
+  try { a = _etatV3.place ? [_etatV3.place.dehors, _etatV3.place.allume].filter(Boolean).join(' ; ') : _reponseAuTourV3(_etatV3.aimeTour); p = _refusPlusJamaisV3(false); } catch (e) {}
   
   try { var _brutPj = _reponseAuTourV3(_etatV3.plusJamaisTour); if (_brutPj && !p) a = (a ? a + ' ; ' : '') + _brutPj; } catch (e) {}
   if (!a && !p) return '';
@@ -8885,6 +8925,15 @@ function _blocAimePlusJamaisV3() {
 
 function _blocMiroirSelectionV3() {
   try {
+    if (_etatV3.place) {
+      var pl = _etatV3.place, l = [];
+      pl.choisis.forEach(function (id) { l.push('CHOISI par elle, à garder en premier : id ' + id + (pl.raisons[id] ? ', ses mots : « ' + pl.raisons[id] + ' »' : '')); });
+      pl.regarder.forEach(function (id) { l.push('PISTE À REGARDER, pas encore un choix, à garder : id ' + id + (pl.raisons[id] ? ', ses mots : « ' + pl.raisons[id] + ' »' : '')); });
+      if (pl.rejete.length) l.push('ÉCARTÉS par elle, à ne jamais proposer : ' + pl.rejete.join(', '));
+      if (pl.pistes.length) l.push('À EXAMINER D\'ABORD (repérés pendant la conversation ; à garder seulement si une preuve de ses messages les soutient) : ' + pl.pistes.join(', '));
+      if (pl.vie) l.push('LA VIE QU\'ELLE VEUT RENDRE POSSIBLE : « ' + pl.vie + ' »');
+      return l.length ? '\n\nCE QUI S\'EST DÉCIDÉ PENDANT LA CONVERSATION :\n' + l.join('\n') : '';
+    }
     var fam = _etatV3.miroirChoix, rea = _etatV3.miroirReaction;
     if (!fam || !fam.length || !rea) return '';
     return '\n\nJOURNÉES DÉCRITES PENDANT L\'ENTRETIEN, SANS TITRE (sa réaction est une preuve, à citer mot pour mot comme ses autres messages) :\n'
@@ -9450,6 +9499,109 @@ async function _fetchProxyV3(body) {
   }
   return last;
 }
+
+const ENTRETIEN_PLACE_PUBLIC = false;   
+var _placeForce = null;   
+function _modePlace() {
+  if (_placeForce !== null) return _placeForce;
+  var v = (typeof _URL_PARAMS !== 'undefined' && _URL_PARAMS) ? _URL_PARAMS.entretien : null;
+  if (_enLocal() && v) return v === 'place';
+  return ENTRETIEN_PLACE_PUBLIC;
+}
+function _nouvelEtatPlace() { return { dossier: '', etat: null, notes: '', bilan: null, fin: '', attendre: true, idees: 0, trie: false }; }
+var _place = _nouvelEtatPlace();
+var _placeCourse = { promesse: null, occupe: false, encore: false, jeton: 0 }, _placeAide143 = false;
+
+function _accueilPlace(prenom) {
+  return 'Bonjour' + (prenom ? ' ' + prenom : '') + ', je suis Cynthia.\n\nOn va chercher votre vraie place, ici, en Suisse. Certaines personnes arrivent avec une idée et veulent savoir si c\'est possible pour elles. D\'autres ne savent plus du tout. Les deux vont très bien.\n\nÉcrivez comme ça vient, même dans le désordre. Ça sert à votre rapport, pas à entraîner une IA.\n\nQu\'est-ce qui vous amène ?';
+}
+
+function _ouvrirPlace() {
+  _place = _nouvelEtatPlace(); _placeCourse = { promesse: null, occupe: false, encore: false, jeton: _placeCourse.jeton + 1 };
+  try { _place.dossier = _ficheV3().slice(0, 2500); } catch (e) {}
+}
+function _placeAttente(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+async function _envoyerPlace(corps) {
+  var v = (quizAnswers && quizAnswers.v3) || {};
+  Object.assign(corps, { mode: 'place', dossier: _place.dossier, cv: (typeof _cvText === 'string' && _cvText) ? _cvText.slice(0, 4000) : '', etat: _place.etat, notes: _place.notes,
+    quiz: { genre: { madame: 'f', monsieur: 'h' }[quizAnswers.genre] || '', ancrage: quizAnswers.ancrage || '', v3: { canton: v.canton || '', echeance: v.echeance || '', diplomeOu: v.diplomeOu || '' } } });
+  if (_enLocal()) corps.testToken = _testTokenLocal();
+  var resp = await _fetchProxyV3(corps), d = null;
+  try { d = await resp.json(); } catch (e) {}
+  if (!resp.ok || !d || !d.place) {
+    var err = new Error((d && d.error && d.error.message) || 'proxy-' + resp.status);
+    if (d && d.error && /^(limite_ip|quota_jour|trop_de_messages|ia_indisponible)$/.test(d.error.code || '')) { err._honnete = true; err._code = d.error.code; }
+    throw err;
+  }
+  return d.place;
+}
+
+async function _placeChercher() {
+  var course = _placeCourse, msgs = chatHistory.filter(function (m) { return m && m.role !== 'system'; }).map(function (m) { return { role: m.role, content: m.content }; }), finAvant = _place.fin;
+  if (msgs.length < 2) return;
+  try {
+    var r = await _envoyerPlace({ etape: 'chercher', apres: msgs[msgs.length - 1].role === 'assistant', messages: msgs });
+    if (course !== _placeCourse) return;   
+    if (r.notes) _place.notes = r.notes;
+    if (r.bilan && finAvant === _place.fin) _place.bilan = r.bilan;
+    try { _stashChat(); } catch (e) {}
+  } catch (e) { console.warn('[CYNTH] recherche en coulisses :', String(e && e.message).slice(0, 120)); }
+}
+function _placeLancerRecherche() {
+  if (_placeCourse.occupe) { _placeCourse.encore = true; return _placeCourse.promesse; }
+  var c = _placeCourse; c.occupe = true;
+  c.promesse = _placeChercher().then(function () { c.occupe = false; if (c.encore && c === _placeCourse) { c.encore = false; return _placeLancerRecherche(); } });
+  return c.promesse;
+}
+async function _callPlace(messages) {
+  var jeton = ++_placeCourse.jeton, course = _placeCourse;
+  if (!_place.dossier) { try { _place.dossier = _ficheV3().slice(0, 2500); } catch (e) {} }
+  if (course.promesse) await Promise.race([course.promesse, _placeAttente(2500)]);   
+  if (_place.attendre) await Promise.race([_placeLancerRecherche(), _placeAttente(messages.length <= 2 ? 15000 : 10000)]);
+  var r = await _envoyerPlace({ etape: 'repondre', aide143: _placeAide143, messages: messages.filter(function (m) { return m && m.role !== 'system'; }).map(function (m) { return { role: m.role, content: m.content }; }) });
+  if (jeton !== course.jeton || course !== _placeCourse) throw new Error('réponse arrivée trop tard');
+  _place.etat = r.etat || null; _place.attendre = !!r.attendre; _place.bilan = r.bilan || null; _place.idees = r.idees || 0; _place.trie = !!r.trie;
+  if (r.fin) _place.fin = r.fin;
+  _traceTourCourant = { place: true, filtres: (r.journal || []).slice(), regen: [] };
+  if (r.fin) _validerSynthese('place');
+  return r.reponse;
+}
+
+function _placeApresReponse(conclusion) {
+  var p = _placeLancerRecherche();
+  if (conclusion) Promise.race([p, _placeAttente(20000)]).then(function () { _preparerRapportEnFond(); }).catch(function () {});
+}
+
+function _placeCloture(gratuit, prix, btn, input) {
+  var t = "Votre rapport se prépare : ce que vous m'avez raconté, remis en ordre, les métiers dont on a parlé avec leurs salaires en Suisse et leurs sources, à qui parler, et vos premiers pas. Comptez deux à trois minutes.\n\n"
+    + "Cliquez sur « Mon rapport », en haut, pour " + (gratuit ? "l'ouvrir" : "le débloquer" + (prix ? " (" + prix + " CHF)" : "")) + ". Et si une question vous vient, écrivez-moi, je suis encore là.";
+  addChatBubble('ai', t);
+  var m = { role: 'assistant', content: t }; chatHistory.push(m); _attacherTrace(m, { fixe: 'message de clôture' });
+  try { var b = document.getElementById('chat-end-btn'); if (b) b.classList.add('ready'); } catch (e) {}
+  _holdInputForOptions = false; chatWaiting = false;
+  if (btn) btn.disabled = false;
+  if (input) { input.disabled = false; input.focus(); }
+  try { _stashChat(); } catch (e) {}
+}
+
+async function _placeAvantRapport() {
+  if (_placeCourse.promesse) await Promise.race([_placeCourse.promesse, _placeAttente(15000)]);
+  var b = _place.bilan; if (!b) return;
+  var connus = function (l) { return (Array.isArray(l) ? l : []).filter(function (id) { return METIERS_DB.some(function (m) { return m.id === id; }); }); };
+  var dit = function (t) { t = _sansQuestionsPersonne(String(t || '')); return t && _citationDiteRapport(t) ? t.replace(/[.\s]+$/, '') : ''; };
+  var raisons = {}; Object.keys(b.raisons || {}).forEach(function (id) { var t = dit(b.raisons[id]); if (t) raisons[id] = t; });
+  _etatV3.place = { choisis: connus(b.choisis), regarder: connus(b.regarder), rejete: connus(b.refuses), pistes: connus(b.pistes), raisons: raisons,
+    autres: (b.autres || []).map(function (x) { return String(x).slice(0, 80); }), dehors: dit(b.dehors), vie: dit(b.vie), allume: dit(b.allume), plusJamais: dit(b.plusJamais) };
+  var pas = dit(b.premierPas); if (pas && _premierPasActionV3(pas)) _etatV3.premierPas = pas;
+  _etatV3.place.pasPropose = String(b.pasPropose || '').slice(0, 300);
+}
+
+function _aRegarderV3(id) { var pl = (typeof _etatV3 !== 'undefined' && _etatV3 && _etatV3.place) || null; return !!pl && pl.choisis.indexOf(id) === -1 && pl.regarder.indexOf(id) !== -1; }
+function _libChoixV3(id) {
+  if (!(typeof _etatV3 !== 'undefined' && _etatV3 && _etatV3.place)) return 'La journée que vous avez choisie';
+  return _aRegarderV3(id) ? 'La piste à regarder de plus près' : 'Le métier que vous avez choisi';
+}
+
 async function _callCynthAIv3(messages) {
   if (!GROQ_PROXY_URL || GROQ_PROXY_URL.includes('VOTRE_SUBDOMAIN')) throw new Error('no-proxy');
   var userMsgCount = messages.filter(function (m) { return m.role === 'user'; }).length;
@@ -9859,6 +10011,7 @@ function _repereQuestionnaireV3() {
 function _buildIntroV3(prenom) {
   var f = _faitsQuestionnaireV3();
   var p = _majusculePrenom(prenom);
+  if ((typeof _modePlace === 'function' && _modePlace())) return _accueilPlace(p);
   var bonjour = 'Bonjour' + (p ? ' ' + p : '') + ', je suis Cynthia.';
   var fait = _repereQuestionnaireV3();
   if (fait) {  }
@@ -10029,6 +10182,7 @@ function _marquerModele(info) {
 }
 
 async function callCynthAI(messages) {
+  if ((typeof _modePlace === 'function' && _modePlace())) return _callPlace(messages);   
   if (_modeV3()) return _callCynthAIv3(messages);   
   if (!GROQ_PROXY_URL || GROQ_PROXY_URL.includes('VOTRE_SUBDOMAIN')) throw new Error('no-proxy');
 
@@ -10595,8 +10749,10 @@ async function startChatMode() {
   _detresseMontree = false;
   _sujetsDemandes = _nouveauxSujetsDemandes();
   _etatV3 = _nouvelEtatV3();
+  if (typeof _placeForce !== 'undefined') _placeForce = null;
   _entretienQuitte = false; _stashStable = null; _rapportPaye = null;
   
+  _rapportEtat = '';
   _rapportEnCours = null;
   window._reportData = null;
 
@@ -10613,13 +10769,14 @@ async function startChatMode() {
 
   const prenom = userName ? userName : '';
   
-  const intro = stripDash(_buildPersonalizedIntro(prenom));
+  const intro = (typeof _modePlace === 'function' && _modePlace()) ? _accueilPlace(_majusculePrenom(prenom)) : stripDash(_buildPersonalizedIntro(prenom));
 
   addChatBubble('ai', intro);
   if (_modeV3()) _sujetsDemandes.parcours = 1;   
   const _msgIntro = { role: 'assistant', content: intro };
   chatHistory.push(_msgIntro);
   _attacherTrace(_msgIntro, { fixe: 'premier message' });
+  if ((typeof _modePlace === 'function' && _modePlace())) _ouvrirPlace();
 
   
   if (!GROQ_PROXY_URL || GROQ_PROXY_URL.includes('VOTRE_SUBDOMAIN')) {
@@ -10714,7 +10871,8 @@ function addChatBubble(role, text) {
   if (suite) precedent.classList.add('cb-groupe');
   wrap.className = 'cb ' + (role === 'user' ? 'user' : 'ai') + (suite ? ' cb-suite' : '');
   
-  const textFormatted = formatChatText(role === 'ai' ? stripDash(text).replace(/[ \t]+([?!:;])/g, '\u00A0$1') : text);
+  const _propre = (typeof _modePlace === 'function' && _modePlace()) ? String(text).split(/\n{2,}/).map(stripDash).join('\n\n') : null;   
+  const textFormatted = formatChatText(role === 'ai' ? (_propre !== null ? _propre : stripDash(text)).replace(/[ \t]+([?!:;])/g, '\u00A0$1') : text);
   if (role === 'ai') {
     const _m = _enLocal() ? _badgeModeleEnAttente : null;
     _badgeModeleEnAttente = null;
@@ -10744,11 +10902,17 @@ function showChatTyping(show) {
 
 
 let _rapportEnCours = null;
+
+let _rapportEtat = '', _rapportDebut = 0;
+function _poserEtatRapport(e) { _rapportEtat = e; try { updatePhaseIndicator(); } catch (x) {} }
 function _preparerRapportEnFond() {
   if (_rapportEnCours || window._reportData) return _rapportEnCours;
   const t0 = Date.now();
-  _rapportEnCours = generateOrientationReport()
+  let moi = null;   
+  _rapportDebut = t0; _poserEtatRapport('prepare');
+  moi = _rapportEnCours = generateOrientationReport()
     .then(data => {
+      if (_rapportEnCours !== moi) return null;
       if (data && Array.isArray(data.top_metiers)) {
         const vus = {};
         data.top_metiers = data.top_metiers.filter(m => {
@@ -10768,9 +10932,10 @@ function _preparerRapportEnFond() {
       } catch (e) {}
       
       const fini = window._reportData;
-      return _ajouterVivantV3(fini).then(function () { try { if (window._reportData === fini) _stashReport(); } catch (e) {} return fini; });
+      _poserEtatRapport('textes');
+      return _ajouterVivantV3(fini).then(function () { if (_rapportEnCours !== moi) return null; try { if (window._reportData === fini) _stashReport(); } catch (e) {} _poserEtatRapport('pret'); return fini; });
     })
-    .catch(e => { console.warn('preparation rapport:', e && e.message); _rapportEnCours = null; return null; });
+    .catch(e => { console.warn('preparation rapport:', e && e.message); if (_rapportEnCours === moi) { _rapportEnCours = null; _poserEtatRapport(''); } return null; });
   return _rapportEnCours;
 }
 
@@ -10825,6 +10990,7 @@ async function sendChatMsg() {
     return;
   }
 
+  var _enPlace = (typeof _modePlace === 'function' && _modePlace());   
   
   addChatBubble('user', sanitizeHtml(text));
 
@@ -10895,6 +11061,7 @@ async function sendChatMsg() {
   }
 
   
+  if (_enPlace) _placeAide143 = !!_detresseTour;   
   chatHistory.push({ role: 'user', content: text });
   try { _compterEtape('premier_message'); } catch (e) {}   
   if (input) { input.value = ''; _reinitSaisie(input); }   
@@ -10924,6 +11091,15 @@ async function sendChatMsg() {
       clearTimeout(_avisLent);
       console.warn('Cynth.IA error:', e.message || e);
       
+      if (_enPlace) {
+        
+        _placeCourse.jeton++;
+        if (chatHistory.length && chatHistory[chatHistory.length - 1].role === 'user') chatHistory.pop();
+        showChatTyping(false);
+        addChatBubble('ai', e && e._honnete ? e.message : _MESSAGE_DELAI_DEPASSE_V3);
+        if (input) { input.value = text; }
+        return;
+      }
       if (e && e._honnete) {
         _honnetePourTour = e.message;
       } else if (_modeV3()) {
@@ -10945,7 +11121,7 @@ async function sendChatMsg() {
       reply = _honnetePourTour;
       _traceTourCourant = { fixe: 'message honnête du Worker (limite)' };
     }
-    if (_modeV3()) reply = _abriterQuestionsCiteesV3(reply);
+    if (_modeV3() && !_enPlace) reply = _abriterQuestionsCiteesV3(reply);
     const _replyBrute = reply;   
 
     
@@ -10954,20 +11130,21 @@ async function sendChatMsg() {
     }
     
     
-    reply = _retirerMetaRaisonnement(reply) || 'Je vous écoute.';
+    if (!_enPlace) reply = _retirerMetaRaisonnement(reply) || 'Je vous écoute.';
     
-    reply = stripDash(reply);
+    if (_enPlace) reply = String(reply).replace(/[ \t]*—[ \t]*/g, ', ');   
+    else reply = stripDash(reply);
     
-    reply = _filetArticle32(reply);
+    if (!_enPlace) reply = _filetArticle32(reply);
     
     
     
-    reply = stripGreeting(reply);
+    if (!_enPlace) reply = stripGreeting(reply);
     
-    reply = _purgerFormulesInterdites(reply);
+    if (!_enPlace) reply = _purgerFormulesInterdites(reply);
     
-    reply = _filtrerChatSansSource(reply);
-    reply = _appliquerRetourEtIA(reply, text, chatHistory.slice(0, -1));
+    if (!_enPlace) reply = _filtrerChatSansSource(reply);
+    if (!_enPlace) reply = _appliquerRetourEtIA(reply, text, chatHistory.slice(0, -1));
 
     
     chatProfile._emotionTurns++;
@@ -10986,15 +11163,15 @@ async function sendChatMsg() {
     var _estSynthese = (synthesisFired && !_wasSynthFired);
     
     
-    reply = _verifierLignePortrait(reply);
+    if (!_enPlace) reply = _verifierLignePortrait(reply);
     
-    var _portraitTourV3 = _modeV3() && ((_etatV3.derniersBlocs || []).some(function (b) { return /^(portrait_|fil_rouge|miroir|point_etape)/.test(b); }) || _sansTroncatureV3(reply));   
+    var _portraitTourV3 = _enPlace || _modeV3() && ((_etatV3.derniersBlocs || []).some(function (b) { return /^(portrait_|fil_rouge|miroir|point_etape)/.test(b); }) || _sansTroncatureV3(reply));   
     
     if (!_estSynthese && !_detresseTour && !_portraitTourV3) {
       reply = _appliquerReprisesEtTroncature(reply, text);
     }
     
-    var _v3Tour = _modeV3();
+    var _v3Tour = _modeV3() && !_enPlace;
     if (_v3Tour && _estSynthese) reply = _finV3(reply);
     else if (_v3Tour && !_detresseTour) reply = _garantirQuestionCompleteV3(_postFiltresV3(reply), _replyBrute);
     
@@ -11009,7 +11186,7 @@ async function sendChatMsg() {
     if (_v3Tour) reply = _guillemetsFermesV3(_guillemetsOrphelinsV3(_rendreQuestionsCiteesV3(reply)));   
     else if (_v3Tour) reply = _filtrerDiplomeEtrangerSansPreuve(reply) || reply;
     var _aAfficher = reply;
-    if (_estSynthese && !_v3Tour) {
+    if (_estSynthese && !_v3Tour && !_enPlace) {
       var _ap = _fabriquerApercu(reply, 5);
       if (_ap && _ap.length > 40) _aAfficher = _ap;   
     }
@@ -11022,7 +11199,8 @@ async function sendChatMsg() {
     _attacherTrace(_msgCynthia, _traceTourCourant || { fixe: 'trace absente' });
 
     
-    if (_estSynthese) { try { _preparerRapportEnFond(); } catch (e) {} }
+    if (_enPlace) { try { _placeApresReponse(_estSynthese); } catch (e) {} }
+    else if (_estSynthese) { try { _preparerRapportEnFond(); } catch (e) {} }
 
 
     
@@ -11047,6 +11225,7 @@ async function sendChatMsg() {
         
         let _enAnglais = false;
         try { _enAnglais = _entretienEnAnglais(); } catch (e) {}
+        if (_enPlace && !_enAnglais) { _placeCloture(_gratuit, _prix, btn, input); return; }
         const options = _enAnglais
           ? (_gratuit
             ? "There you go, I've been through your background.\n\n"
@@ -11431,7 +11610,8 @@ function _afficherApercu() {
   try {
     
     const sub = document.getElementById('conf-sub');
-    if (sub) sub.textContent = "Votre rapport est prêt. En voici un extrait, "
+    
+    if (sub && !(_att.actif && !_att.pret)) sub.textContent = "Votre rapport est prêt. En voici un extrait, "
       + "pour que vous sachiez ce qu'il contient avant de l'ouvrir.";
     const zone = document.querySelector('#page-confirm .conf-report');
     if (!zone) return;
@@ -11446,15 +11626,7 @@ function _afficherApercu() {
 
 
 
-
-
-
-
-
-
-
-
-const _DUREE_ATTENDUE_MS = 63000;
+const _DUREE_ATTENDUE_MS = 150000;
 let _progTimer = null;
 
 function _progBouton() { return document.getElementById('btn-download-rapport'); }
@@ -11480,7 +11652,8 @@ function _progDemarrer() {
   b.style.pointerEvents = 'none';
   b.style.opacity = '1';          
 
-  const t0 = Date.now();
+  
+  const t0 = (typeof _rapportEtat !== 'undefined' && _rapportEtat && _rapportDebut) ? _rapportDebut : Date.now();
   
   const _etapesSecours = [
     [0.00, 'Analyse de votre profil…'],
@@ -11491,6 +11664,7 @@ function _progDemarrer() {
   ];
   function _libelleReel(r) {
     try {
+      if (typeof _rapportEtat !== 'undefined' && _rapportEtat === 'textes') return 'Derniers textes de votre rapport…';
       const faits = (window._cynthTimings || []).map(function (t) { return t.label; });
       
       
@@ -11540,7 +11714,7 @@ function _attenteDemarrer() {
   var prenom = ''; try { prenom = ((document.getElementById('inp-name') || {}).value || '').trim().split(/\s+/)[0]; } catch (e) {}
   var h2 = document.querySelector('#page-confirm .conf-card h2');
   var sub = _attEl('conf-sub');
-  if (sub) sub.textContent = (prenom ? 'Merci, ' + prenom + '. ' : 'Merci. ') + 'Je prépare votre rapport. Cela prend environ une minute.';
+  if (sub) sub.textContent = (prenom ? 'Merci, ' + prenom + '. ' : 'Merci. ') + 'Je prépare votre rapport. Cela prend en général deux à trois minutes.';
   if (h2) h2.textContent = 'Entretien terminé';
   var liste = document.querySelector('#page-confirm .conf-report'); if (liste) liste.hidden = true;
   document.querySelectorAll('#att-avis .att-b').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
@@ -11560,7 +11734,7 @@ function _attMajEtapes() {
   document.querySelectorAll('#att-etapes [data-etape]').forEach(function (e, i) {
     e.setAttribute('data-etat', fait[i] ? 'fait' : (i === premier ? 'encours' : 'attente'));
   });
-  var v = _attEl('att-barre-v'); if (v) v.style.width = Math.round(100 * fait.filter(Boolean).length / 4) + '%';
+  var v = _attEl('att-barre-v'); if (v) v.style.width = Math.min(_att.pret ? 100 : 92, Math.round(100 * fait.filter(Boolean).length / 4)) + '%';
 }
 function _attChoisir(b) {
   var champ = b.hasAttribute('data-note') ? 'data-note' : 'data-reflechi';
@@ -11613,7 +11787,7 @@ function _attPret() {
   var sous = _attEl('att-merci-sous'); if (sous) sous.hidden = true;
   var txt = _attEl('att-pret-texte'); if (txt) txt.hidden = _att.fini;
   
-  var sub = _attEl('conf-sub'); if (sub && /Je prépare votre rapport/.test(sub.textContent)) sub.textContent = sub.textContent.replace(/Je prépare votre rapport\. Cela prend environ une minute\./, 'Votre rapport est prêt.');
+  var sub = _attEl('conf-sub'); if (sub && /Je prépare votre rapport/.test(sub.textContent)) sub.textContent = sub.textContent.replace(/Je prépare votre rapport\. Cela prend en général deux à trois minutes\./, 'Votre rapport est prêt.');
   _attMontrer('att-pret', true);
   var liste = document.querySelector('#page-confirm .conf-report'); if (liste) liste.hidden = false;
 }
@@ -11743,8 +11917,10 @@ function _majBoussoleChat(phase, fini) {
   d.style.setProperty('--bq-a', a + 'deg');
   d.classList.toggle('cherche', !fini);
   const t1 = document.getElementById('chat-bq-t1'), t2 = document.getElementById('chat-bq-t2');
-  const titre = fini ? 'Votre nord est trouvé' : 'Trouver votre nord';
-  const sous = fini ? 'Étape 3 sur 3 · votre rapport est prêt' : 'Étape 2 sur 3 · votre conversation avec Cynthia';
+  
+  let sansChoix = false; try { sansChoix = fini && _modePlace() && !((_place.bilan && (_place.bilan.choisis.length || _place.bilan.autres.length))); } catch (e) {}
+  const titre = sansChoix ? 'Votre entretien est terminé' : fini ? 'Votre nord est trouvé' : 'Trouver votre nord';
+  const sous = fini ? 'Étape 3 sur 3 · ' + (_rapportEtat === 'pret' ? 'votre rapport est prêt' : _rapportEtat ? 'votre rapport se prépare' : 'votre rapport') : 'Étape 2 sur 3 · votre conversation avec Cynthia';
   if (t1 && t1.textContent !== titre) t1.textContent = titre;
   if (t2 && t2.textContent !== sous) t2.textContent = sous;
   const f2 = document.getElementById('chat-bq-fil2'), f3 = document.getElementById('chat-bq-fil3');
@@ -11811,7 +11987,7 @@ function updatePhaseIndicator() {
   
   
   const userCount = chatHistory.filter(m => m.role === 'user').length;
-  const phase = cynthPhase(userCount, synthesisFired);
+  const phase = (typeof _modePlace === 'function' && _modePlace()) ? (synthesisFired || userCount >= 12 ? 3 : _place.idees || _place.trie ? 2 : 1) : cynthPhase(userCount, synthesisFired);
   chatProfile.currentPhase = phase;
 
   
@@ -11821,7 +11997,7 @@ function updatePhaseIndicator() {
   const temps = document.getElementById('chat-phase-temps');
   if (temps) {
     
-    temps.innerHTML = synthesisFired ? 'Rapport prêt'
+    temps.innerHTML = synthesisFired ? (_rapportEtat === 'pret' ? 'Rapport prêt' : _rapportEtat ? 'Rapport en préparation' : 'Entretien terminé')
       : phase === 1 ? '<span class="tps-amorce">Encore </span>10 à 20 min'
       : phase === 2 ? '<span class="tps-amorce">Encore </span>5 à 15 min'
       : '<span class="tps-amorce">Plus que </span>quelques min';
@@ -13545,7 +13721,7 @@ function _conditionsRefusees(motsUtilisateur) {
   const t = _normaliserTexte(brut);
   
   let pj = '';
-  try { if (typeof _etatV3 !== 'undefined' && _etatV3.plusJamaisTour) pj = _normaliserTexte(_refusPlusJamaisV3(false)); } catch (e) {}
+  try { if (typeof _etatV3 !== 'undefined' && (_etatV3.plusJamaisTour || _etatV3.place)) pj = _normaliserTexte(_refusPlusJamaisV3(false)); } catch (e) {}
   if (!t && !pj) return [];
   const phrases = t.trim() ? brut.split(/[.!?;\n]+/).map(_normaliserTexte) : [];
   return CONDITIONS_REFUSEES.filter(c =>
@@ -14016,6 +14192,15 @@ function _domaineAccesDitV3(id, hay) {
 }
 var _RE_ADMISSION_NON_RELEVEE = /conditions d['’]admission non relev/i;
 
+var LANGUE_EXIGEE = { 'assistant-administratif-oi': 'anglais', 'logisticien-humanitaire': 'anglais', 'controleur-aerien': 'anglais' };
+
+function _langueManqueV3(id, hay) {
+  if (!LANGUE_EXIGEE[id]) return false;
+  var q = null; try { q = _repV3(); } catch (e) {}
+  if (!q || !Array.isArray(q.langues) || !q.langues.length) return false;
+  return q.langues.indexOf('anglais') === -1 && !/angl|engl/i.test(q.langueAutre || '') && !/anglais|english/.test(hay);
+}
+
 function _appliquerAccesV3(liste) {
   if (!Array.isArray(liste)) return liste;
   var hay = _hayParcoursAccesV3(), choisis = [];
@@ -14025,8 +14210,13 @@ function _appliquerAccesV3(liste) {
     return Object.assign({}, m, { type: 'piste', _aExplorer: true, _accesFerme: true,
       _reserve: 'ce métier ne s’ouvre qu’après une expérience dans ' + c.d + ', et rien de ce que vous avez raconté ne la montre. C’est un projet en deux temps : entrer d’abord dans ce domaine' });
   };
+  var sansLangue = function (m) { return Object.assign({}, m, { type: 'piste', _aExplorer: true, _reserve: 'ce métier demande de travailler en anglais, et vous ne l’avez pas indiqué dans vos langues' }); };
   var ouverts = liste.map(function (m) {
     if (!m) return m;
+    if (_langueManqueV3(m.id, hay)) {
+      if (choisis.indexOf(m.id) === -1) { try { _tracerEcart(m.id, m.titre || m.id, 'demande l\'anglais courant, qu\'elle n\'a pas indiqué'); } catch (e) {} return null; }
+      return sansLangue(m);
+    }
     var c = CONDITIONS_ACCES[m.id], dit = _domaineAccesDitV3(m.id, hay);
     if (c && c.t === 'domaine' && dit === false) {
       if (choisis.indexOf(m.id) === -1) {
@@ -14046,7 +14236,7 @@ function _appliquerAccesV3(liste) {
     return m;
   }).filter(Boolean);
   
-  return ouverts.length ? ouverts : liste.filter(Boolean).map(function (m) { var c = CONDITIONS_ACCES[m.id]; return c && c.t === 'domaine' ? fermer(m, c) : m; });
+  return ouverts.length ? ouverts : liste.filter(Boolean).map(function (m) { var c = CONDITIONS_ACCES[m.id]; return _langueManqueV3(m.id, hay) ? sansLangue(m) : c && c.t === 'domaine' ? fermer(m, c) : m; });
 }
 
 var _RE_SANS_CONDITION = /(pas besoin|sans avoir besoin|aucun\w* (?:titre|dipl[oô]me|condition|pr[ée]requis)|sans (?:titre|dipl[oô]me|condition|pr[ée]requis)|ouvert\w* [àa] tou\w+)/i;
@@ -14148,6 +14338,8 @@ function _respecterRefusFormationV3(liste) {
       : refus === 'courte' ? ex === 'formation'
       : (ex === 'formation' && !enEmploi);   
     if (!heurte) return m;
+    
+    if (typeof _etatV3 !== 'undefined' && _etatV3 && _etatV3.place && _etatV3.place.choisis.indexOf(m.id) !== -1) return m;
     touches++;
     var voie = String(fiche.formation).replace(/\s*[;.]\s*$/, '');
     var raison = refus === 'aucune'
@@ -14335,7 +14527,7 @@ function _ressemblanceV3(m) {
   if (m._retrograde || m._contradiction) return partie('Il demande aussi une chose que vous avez dit ne pas vouloir ou ne pas savoir faire.');
   if (m._noteRelache || m._noteMiroir) return partie(m._noteMiroir ? 'Il ressemble à une journée que vous avez écartée pendant l’entretien.' : 'Ce qui manque encore est écrit plus bas.');
   if (m._cadre) return partie('C’est un métier que vous connaissez déjà, dans un autre cadre.');
-  if (m._choixMiroir) return { niveau: 'fort', raison: 'C’est la journée que vous avez choisie pendant l’entretien.' };
+  if (m._choixMiroir && !_aRegarderV3(m.id)) return { niveau: 'fort', raison: _libChoixV3(m.id) === 'Le métier que vous avez choisi' ? 'C’est le métier que vous avez choisi pendant l’entretien.' : 'C’est la journée que vous avez choisie pendant l’entretien.' };
   if (m._preuvesRelues && !m._niveauInferieur) {
     var k = m._preuvesNb || 0;
     if (k >= 2 && m._preuvesVecues) return { niveau: 'fort', raison: (['', '', 'Deux', 'Trois', 'Quatre', 'Cinq'][k] || 'Plusieurs') + ' choses que vous avez dites se retrouvent dans la journée type de ce métier.' };
@@ -14437,7 +14629,7 @@ function _poserVerdictV3(liste) {
     var r = _ressemblanceV3(m);
     return { m: Object.assign({}, m, { _ressemble: r.niveau, _ressembleRaison: r.raison }), i: i };
   });
-  var rang = function (x) { return (x.m._formationRefusee === 'aucune' ? 100 : 0) + (x.m._ressemble === 'fort' ? 0 : 10) + (x.m._ressemble === 'fort' && x.m._conditionRefusee ? 3 : 0) + (x.m._ressemble !== 'fort' && (x.m._conditionRefusee || x.m._noteMiroir || x.m._retrograde) ? 5 : 0) + (x.m._choixMiroir ? 0 : 1)
+  var rang = function (x) { return (x.m._choixMiroir && typeof _etatV3 !== 'undefined' && _etatV3 && _etatV3.place ? -50 : 0) + (x.m._formationRefusee === 'aucune' ? 100 : 0) + (x.m._ressemble === 'fort' ? 0 : 10) + (x.m._ressemble === 'fort' && x.m._conditionRefusee ? 3 : 0) + (x.m._ressemble !== 'fort' && (x.m._conditionRefusee || x.m._noteMiroir || x.m._retrograde) ? 5 : 0) + (x.m._choixMiroir ? 0 : 1)
     + (x.m._cadre && !x.m._choixMiroir ? 4 : 0); };   
   
   var choix = []; try { choix = _choixMiroirIdsV3().aime; } catch (e) {}
@@ -16037,6 +16229,7 @@ function _blocFaitsPlan() {
   try {
     if (_etatV3.pointTexte) l.push('Ce qui rendrait son chemin plus possible, dans ses mots : « ' + _etatV3.pointTexte + ' ». Le plan y répond.');
     if (_etatV3.premierPas) l.push('Premier pas qu\'elle a choisi elle-même pendant l\'entretien : « ' + _etatV3.premierPas + ' ». La semaine 1 commence par ce pas, dans ses mots.');
+    else if (_etatV3.place && _etatV3.place.pasPropose) l.push('Premier pas proposé par Cynthia à la fin de l\'entretien : « ' + _etatV3.place.pasPropose + ' ». La semaine 1 commence par ce pas, exactement le même : ne le remplace pas et ne l\'agrandis pas.');
   } catch (er) {}
   if (!l.length) return '';
   return ' 📌 FAITS QUI CADRENT LE PLAN (fournis par le code, à respecter) : ' + l.join(' ');
@@ -16454,7 +16647,7 @@ function _sourcesEnvieHorsBase(libelle) {
 
 function _texteEnvieHorsBase(envieHorsBase, aUneDirection) {
   if (!envieHorsBase || !envieHorsBase.libelle) return '';
-  var intro = envieHorsBase._suggereParTiers
+  var intro = envieHorsBase._choisi ? 'Pendant la conversation, vous avez retenu : ' + envieHorsBase.libelle : envieHorsBase._suggereParTiers
     ? (envieHorsBase._referentTiers || 'Quelqu’un') + ' vous a suggéré ' + envieHorsBase.libelle + ' comme métier, et ça a fait écho'
     : 'Vous avez parlé de vouloir ' + (/^[a-zà-ÿ]{2,}(er|ir|re|oir)(?![a-zà-ÿ])/i.test(envieHorsBase.libelle) ? '' : 'devenir ') + envieHorsBase.libelle;   
   var t = intro + '. Ce métier n\'est pas encore dans notre base : nous l\'avons noté pour l\'ajouter.';
@@ -16479,6 +16672,7 @@ function _enregistrerTiming(label, tDebut, provider, issue) {
 async function generateOrientationReport() {
   if (!chatHistory || chatHistory.length < 2) throw new Error('no-history');
   try { _gaEvtParcours('interview_completed'); } catch (e) {}   
+  if ((typeof _modePlace === 'function' && _modePlace())) { try { await _placeAvantRapport(); } catch (e) { console.warn('[CYNTH] bilan de la conversation :', e && e.message); } }
   
   window._cynthTimings = [];
   _traceRapport = _nouvelleTraceRapport();   
@@ -16715,7 +16909,8 @@ ${fmtRule} FORMAT ABSOLU : tu réponds UNIQUEMENT par un objet JSON valide, rien
   
   const _niveauPersonneEstime = Number(_metiersRetenus && _metiersRetenus._niveauPersonne) || 0;
   
-  const _envieHorsBase = (_metiersRetenus && _metiersRetenus._envieHorsBase) || null;
+  let _envieHorsBase = (_metiersRetenus && _metiersRetenus._envieHorsBase) || null;
+  if (typeof _etatV3 !== 'undefined' && _etatV3.place && _etatV3.place.autres[0]) _envieHorsBase = { libelle: _etatV3.place.autres[0], _choisi: true };   
   if (_envieHorsBase) _noterMetierManquant(_envieHorsBase.libelle, 'envie nommée, hors base');
   
   
@@ -17794,7 +17989,9 @@ function _faitsVivantV3(data) {
   if (rv.aime) v.push('Ce qu\u2019elle aime faire : « ' + rv.aime + ' »');
   if (rv.plusJamais) v.push('Ce qu\u2019elle ne veut plus retrouver : « ' + rv.plusJamais + ' »');
   if (rv.journee) v.push('La journée qu\u2019elle a choisie : ' + rv.journee.texte + (rv.journee.reaction ? ' Sa réaction : « ' + rv.journee.reaction + ' »' : ''));
+  if (rv.choix) v.push((rv.choix.horsBase ? 'Le métier qu\u2019elle a choisi pendant la conversation (absent de la liste ci-dessous, n\u2019invente rien dessus) : ' : rv.choix.regarder ? 'La piste à regarder de plus près, sortie de la conversation, PAS encore un choix : ' : 'LE MÉTIER QU\u2019ELLE A CHOISI pendant la conversation : ') + rv.choix.titre + (rv.choix.reaction ? '. Ses mots : « ' + rv.choix.reaction + ' »' : ''));
   if (rv.premierPas) v.push('SON PREMIER PAS, choisi par elle : « ' + rv.premierPas + ' »');
+  else { var _ppl = ''; try { _ppl = (_etatV3.place && _etatV3.place.pasPropose) || ''; } catch (e) {} if (_ppl) v.push('LE PREMIER PAS PROPOSÉ à la fin de la conversation (à reprendre tel quel, sans l\'agrandir) : « ' + _ppl + ' »'); }
   if (v.length) l.push('\nCE QU\u2019ELLE A VALIDÉ :\n' + v.join('\n'));
   l.push('\nMÉTIERS DU RAPPORT (du mieux appuyé au moins appuyé) :\n' + (data.top_metiers || []).map(function (m) {
     var ex = METIERS_EXTRA[m.id] || {};
@@ -18102,7 +18299,9 @@ function _construireVivantV3(data, prenom) {
   var front = false; try { front = quizAnswers.ancrage === 'frontalier'; } catch (e) {}
   var mo = (v.moments || []).slice(), metiers = (data.top_metiers || []).filter(function (m) { return m && METIERS_DB.some(function (x) { return x.id === m.id; }); });
   
-  if (!mo.length) { var vu = {}; metiers.forEach(function (m) { var c = m._citationPhare; if (c && c.length < 160 && !vu[c] && mo.length < 2) { vu[c] = 1; mo.push({ ou: '', cite: c, suite: '' }); } }); }
+  
+  var reac = rv.choix && rv.choix.reaction ? _normCiteV3(rv.choix.reaction) : '', deja = function (c) { var n = _normCiteV3(c); return (reac && (reac.indexOf(n) !== -1 || n.indexOf(reac) !== -1)) || mo.some(function (x) { var y = _normCiteV3(x.cite); return y.indexOf(n) !== -1 || n.indexOf(y) !== -1; }); };
+  if (!mo.length) { var vu = {}; metiers.forEach(function (m) { var c = m._citationPhare; if (c && c.length < 160 && !vu[c] && !deja(c) && mo.length < 2) { vu[c] = 1; mo.push({ ou: '', cite: c, suite: '' }); } }); }
   d.moments = mo; d.parcours = v.parcours || [];
   d.phrase = v.phrase || (rv.filRouge && rv.filRouge.length < 170 ? rv.filRouge : '');
   d.fil = rv.filRouge && rv.filRouge.length < 200 ? rv.filRouge : v.lien; d.filValide = !!(rv.filRouge && d.fil === rv.filRouge);
@@ -18122,7 +18321,7 @@ function _construireVivantV3(data, prenom) {
   };
   var nom = function (m) { return String(m.titre).replace(/\s*\([^)]*\)/g, '').split(' / ')[0].trim(); };
   var top = metiers[0];
-  if (top) d.metier = { nom: nom(top), fort: fort(top), choisi: !!top._choixMiroir, cadre: top._cadre || '', pourquoi: pourquoi(top), jour: _tachesMetierV3(top.id, 3).map(function (t, i) { return [_iconeTacheV3(t, i), t]; }),
+  if (top) d.metier = { nom: nom(top), fort: fort(top), choisi: !!top._choixMiroir && !_aRegarderV3(top.id), libChoix: top._choixMiroir ? _libChoixV3(top.id) : '', cadre: top._cadre || '', pourquoi: pourquoi(top), jour: _tachesMetierV3(top.id, 3).map(function (t, i) { return [_iconeTacheV3(t, i), t]; }),
     salaire: _salaireVivantV3(top, min), tuiles: _tuilesMetierV3(top), source: src(top), offres: _jobupUrl(top.titre) };
   d.pistes = metiers.slice(1).map(function (m) {
     var s = _salaireVivantV3(m, min), ch = _cheminV3(m);
@@ -18253,7 +18452,7 @@ function _rendreVivantV3(d) {
     + ((d.veut || []).length || (d.neveut || []).length ? '<div class="vv">' + _listeV3('Ce que vous voulez', d.veut || [], 'oui', 'oui') + _listeV3('Ce que vous ne voulez plus', d.neveut || [], 'non', 'non') + '</div>' : '')
     + (d.frein ? '<div class="frein r"><h3>' + _xV3('Vous y croyez à ' + d.frein.note + ' sur 10') + '</h3><div class="pas" aria-hidden="true">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return '<i class="' + (i < d.frein.note ? 'on' : i === d.frein.note ? 'nx' : '') + '"></i>'; }).join('') + '</div>' + (d.frein.plus ? '<p>' + _xV3('Ce qui vous ferait monter d\u2019un point : « ' + d.frein.plus.replace(/[.\s]+$/, '') + ' ».') + '</p>' : '') + '</div>' : '') + '</div></section>';
   if (m) {
-    h += '<section class="scene"><div>' + _roseV3(_ROSE_JOUR_V3) + '<div class="txt"><p class="av">' + _xV3(avant) + '</p><div class="ap"><p class="lab">' + (m.choisi ? 'La journée que vous avez choisie' : m.fort ? 'Le métier qui vous ressemble le plus' : 'La première piste à essayer') + '</p><h2>' + _xV3(m.nom) + '</h2>' + _resV3(m.fort) + '</div></div></div></section>';
+    h += '<section class="scene"><div>' + _roseV3(_ROSE_JOUR_V3) + '<div class="txt"><p class="av">' + _xV3(avant) + '</p><div class="ap"><p class="lab">' + (m.libChoix ? m.libChoix : m.choisi ? 'La journée que vous avez choisie' : m.fort ? 'Le métier qui vous ressemble le plus' : 'La première piste à essayer') + '</p><h2>' + _xV3(m.nom) + '</h2>' + _resV3(m.fort) + '</div></div></div></section>';
     h += '<section class="met"><div class="in l"><h2 class="r">Pourquoi vous</h2><p class="pq r">' + _xV3(m.pourquoi) + '</p>' + (m.cadre ? '<p class="r cadre">' + _xV3('Votre métier, dans un autre cadre : ' + m.cadre + '.') + '</p>' : '')
       + (m.jour.length ? '<h3 class="r">Votre journée</h3><ul class="jour">' + m.jour.map(function (j) { return '<li class="r">' + _icV3(j[0]) + '<span>' + _xV3(j[1]) + '</span></li>'; }).join('') + '</ul>' : '')
       + '<h2 class="r">Et pour votre vie ?</h2><p class="leg r"><span><i class="ok"></i>Ça colle</span><span><i class="att"></i>Attention</span><span><i class="voir"></i>À vérifier</span></p>'.replace(' ?', _V3N + '?') + '<div class="tu">' + _htmlSalaireV3(m.salaire) + _tuilesRangeesV3(m.tuiles).map(_htmlTuileV3).join('') + '</div><p class="lk">' + _lienV3(m.source) + '<br>' + _lienV3(['Voir les offres', m.offres]) + '</p></div></section>';
@@ -18468,7 +18667,7 @@ function _papierVivantV3(d) {
   
   if (m) {
     var s = m.salaire || {}, pet = m.tuiles.filter(function (t) { return !t.w; }), gr = m.tuiles.filter(function (t) { return t.w; });
-    h += '<section><div class="card tm' + (mo.length > 1 ? ' partie' : '') + '"><p>' + (m.choisi ? 'La journée que vous avez choisie' : m.fort ? 'Le métier qui vous ressemble le plus' : 'La première piste à essayer') + '</p><p class="gd">' + x(m.nom) + '</p>' + rsb(m.fort) + '</div><p class="pq">' + x(m.pourquoi) + '</p>' + (m.cadre ? '<p class="pq">' + x('Votre métier, dans un autre cadre : ' + m.cadre + '.') + '</p>' : '')
+    h += '<section><div class="card tm' + (mo.length > 1 ? ' partie' : '') + '"><p>' + (m.libChoix ? m.libChoix : m.choisi ? 'La journée que vous avez choisie' : m.fort ? 'Le métier qui vous ressemble le plus' : 'La première piste à essayer') + '</p><p class="gd">' + x(m.nom) + '</p>' + rsb(m.fort) + '</div><p class="pq">' + x(m.pourquoi) + '</p>' + (m.cadre ? '<p class="pq">' + x('Votre métier, dans un autre cadre : ' + m.cadre + '.') + '</p>' : '')
       + (m.jour.length ? '<div class="card"><h3 style="margin-bottom:9px">Votre journée</h3>' + rangs(m.jour.map(function (j) { return '<div class="b nuit j">' + _icV3(j[0]) + '<span>' + x(j[1]) + '</span></div>'; }), 3) + '</div>' : '')
       + '<h3 style="margin:12px 0 9px">' + x('Et pour votre vie ?') + '</h3><p class="mhead leg"><span><i class="ok"></i>Ça colle</span><span><i class="att"></i>Attention</span><span><i></i>À vérifier</span></p>'
       + '<div class="card g1"><div class="b ' + (s.e === 'voir' ? '' : s.e || '') + '"><div class="h">' + _icV3('franc') + '<h3>Salaire de départ</h3></div>' + (s.deb ? '<p class="gros">' + _milleV3(s.deb) + '</p><p>' + x('CHF brut par mois' + (s.exp ? ', puis ' + s.exp + ' avec de l\u2019expérience' : '') + '.' + (s.min ? ' Votre minimum : ' + s.min + ' net.' : '')).replace(/(\d)(\d{3})(?=[ .\u00a0])/g, '$1' + _V3N + '$2') + '</p><p>' + x(s.note) + '</p>' : '<b class="gt">Pas de chiffre assez précis</b><p>' + x('Demandez-le à l\u2019association du métier, ou pendant votre demi-journée sur place.') + '</p>') + '</div></div>'
@@ -18512,7 +18711,7 @@ function downloadRapport(){
   
   if (!window._reportData) _restoreReport();
   if (!window._reportData) {
-    showToast('⏳','Le rapport est encore en cours de génération, patientez quelques secondes…','info',3000);
+    showToast('⏳','Votre rapport se prépare encore. Le bouton s\'ouvre dès qu\'il est prêt.','info',3000);
     return;
   }
   const data = window._reportData;
@@ -18604,6 +18803,7 @@ function downloadRapport(){
   const reveleInner = _rv ? [
     _rv.filRouge ? `<div class="callout"><div class="minilabel">Votre fil rouge, validé par vous</div><p class="body" style="margin:0">${esc(_rv.filRouge)}</p></div>` : '',
     (_rv.aime || _rv.plusJamais) ? `<div class="callout">${_rv.aime ? `<div class="minilabel">Ce que vous aimez faire</div><p class="body" style="margin:0 0 8px">«\u00A0${esc(_rv.aime)}\u00A0»</p>` : ''}${_rv.plusJamais ? `<div class="minilabel">Ce que vous ne voulez plus retrouver</div><p class="body" style="margin:0">«\u00A0${esc(_rv.plusJamais)}\u00A0»</p>` : ''}</div>` : '',
+    _rv.choix ? `<div class="callout"><div class="minilabel">${_rv.choix.regarder ? 'La piste à regarder de plus près' : 'Le métier que vous avez choisi'}</div><p class="body" style="margin:0 0 6px">${esc(_rv.choix.titre)}</p>${_rv.choix.reaction ? `<p class="body" style="margin:0">Vos mots : «\u00A0${esc(_rv.choix.reaction)}\u00A0»</p>` : ''}</div>` : '',
     _rv.journee ? `<div class="callout"><div class="minilabel">La journée que vous avez choisie</div><p class="body" style="margin:0 0 6px">${esc(_rv.journee.texte)}</p>${_rv.journee.reaction ? `<p class="body" style="margin:0">Votre réaction : «\u00A0${esc(_rv.journee.reaction)}\u00A0»</p>` : ''}</div>` : '',
     (_rv.note != null || _rv.premierPas) ? `<div class="callout"><div class="minilabel">Votre chemin</div>${_rv.note != null ? `<p class="body" style="margin:0 0 6px">Vous l'avez jugé possible à ${esc(String(_rv.note))} sur 10.</p>` : ''}${_rv.pourMonter ? `<p class="body" style="margin:0 0 6px">Ce qui le rendrait plus possible : «\u00A0${esc(_rv.pourMonter)}\u00A0»</p>` : ''}${_rv.premierPas ? `<p class="body" style="margin:0">Votre premier pas, choisi par vous : «\u00A0${esc(_rv.premierPas)}\u00A0»</p>` : ''}</div>` : ''
   ].join('') : '';
@@ -18798,7 +18998,7 @@ function downloadRapport(){
     const _princ = isPrinc(m);
     
     const _axes = `<div class="axes"><div><div class="ax-l">Ce qui le montre</div><p>${_htmlMontreV3(m)}</p></div><div><div class="ax-l">Le chemin</div><p><b>${esc(_cheminV3(m).titre)}.</b> ${esc(_cheminV3(m).texte)}</p></div></div>`;
-    const _raisonRang = m._choixMiroir ? '<span class="pill choisie">La journée que vous avez choisie</span>' : '';
+    const _raisonRang = m._choixMiroir ? '<span class="pill choisie">' + _libChoixV3(m.id) + '</span>' : '';
     
     const _taches = arrOf(ex.competences_detaillees).slice(0, 4);
     const journee = _taches.length ? `<div class="journee-type"><div class="minilabel">Votre journée type</div><p>${esc(_majuscule(_taches.join(', ')))}.</p></div>` : '';
@@ -18952,7 +19152,7 @@ function downloadRapport(){
     const autres = _metiersAp.slice(1).filter(function (m) { return m !== _apVite; });
     return `<div class="ap-bloc ap-verdict"><div class="vd-top"><div class="minilabel">${fort ? 'Le métier qui vous ressemble le plus' : 'La piste la mieux appuyée par ce que vous avez dit'}</div><h3>${esc(_apTop.titre)}</h3>`
       + (_apTop._citationPhare ? `<p class="vd-cit">«\u00A0${esc(_majuscule(_apTop._citationPhare))}\u00A0»</p>` : '')
-      + `<div class="vd-axes"><div><small>Est-ce que ça vous ressemble ?</small><b>${fort ? 'Oui, fortement' : 'En partie'}</b><span>${_apTop._choixMiroir && !/journée que vous avez choisie/.test(_apTop._ressembleRaison || '') ? 'C’est la journée que vous avez choisie pendant l’entretien. ' : ''}${esc(_apTop._ressembleRaison || '')}</span></div><div><small>Comment y arriver ?</small><b>${esc(ch.titre)}</b><span>${esc(ch.texte)}</span><span class="vd-sal">${esc(_salaireVerdict(_apTop))}</span></div></div></div>`
+      + `<div class="vd-axes"><div><small>Est-ce que ça vous ressemble ?</small><b>${fort ? 'Oui, fortement' : 'En partie'}</b><span>${_apTop._choixMiroir && !(typeof _etatV3 !== 'undefined' && _etatV3 && _etatV3.place) && !/journée que vous avez choisie/.test(_apTop._ressembleRaison || '') ? 'C’est la journée que vous avez choisie pendant l’entretien. ' : ''}${esc(_apTop._ressembleRaison || '')}</span></div><div><small>Comment y arriver ?</small><b>${esc(ch.titre)}</b><span>${esc(ch.texte)}</span><span class="vd-sal">${esc(_salaireVerdict(_apTop))}</span></div></div></div>`
       + (_apVite ? `<div class="vd-vite"><div class="minilabel">Le plus rapide pour commencer</div><h3>${esc(_apVite.titre)}</h3><p>${esc(_cheminV3(_apVite).texte)} ${esc(_salaireVerdict(_apVite))} ${_estFortV3(_apVite) ? 'Il vous ressemble fortement.' : _apVite._preuvesNb === 0 ? 'Il vous ressemble moins : rien de ce que vous avez raconté ne se retrouve encore dans sa journée type.' : 'Il vous ressemble en partie.'}</p></div>` : '')
       + autres.map(function (m) { return `<div class="vd-ligne"><b>${esc(m.titre)}</b>${_htmlFitV3(m)}<span>${esc(_cheminV3(m).titre)}. ${esc(_salaireVerdict(m))}</span></div>`; }).join('')
       + `</div>`;
@@ -20113,6 +20313,7 @@ function _stashChat() {
       quizAnswers: quizAnswers,
       _sujetsDemandes: _sujetsDemandes,
       etatV3: _etatV3AGarder(),
+      place: (typeof _modePlace === 'function' && _modePlace()) ? _place : null,
       pub: _pubOrigine(),
       brouillon: saisie
     });
@@ -20163,6 +20364,7 @@ function _restoreChat() {
     if (d.quizAnswers)     quizAnswers = Object.assign({}, quizAnswers, d.quizAnswers);
     if (d._sujetsDemandes) _sujetsDemandes = Object.assign(_nouveauxSujetsDemandes(), d._sujetsDemandes);
     _remettreEtatV3(d.etatV3);
+    if (typeof _placeForce !== 'undefined') { _placeForce = !!d.place; _place = Object.assign(_nouvelEtatPlace(), d.place || {}); _placeCourse = { promesse: null, occupe: false, encore: false, jeton: _placeCourse.jeton + 1 }; }
     _remettrePub(d.pub);
     _entretienQuitte = false;
     _stashStable = JSON.stringify(d);
@@ -20205,7 +20407,7 @@ function _restoreChat() {
 function _rouvrirRapport() {
   if (!_restoreReport()) { try { gp('preappel'); } catch (e) {} return; }
   _entretienQuitte = false;
-  _rapportEnCours = _ajouterVivantV3(window._reportData).then(function (d) { try { if (window._reportData === d) _stashReport(); } catch (e) {} return d; });
+  _rapportEnCours = _ajouterVivantV3(window._reportData).then(function (d) { try { if (window._reportData === d) _stashReport(); } catch (e) {} _rapportEtat = 'pret'; return d; });
   try { sessionStorage.setItem(_CHAT_FINI_KEY, '1'); } catch (e) {}
   doEndChat(true);
 }
