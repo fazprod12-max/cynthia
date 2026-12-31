@@ -11675,7 +11675,7 @@ function _htmlTropPeu(d) {
 var _ORDRE_OFFERT = ['salaire', 'diplome', 'age', 'embauche', 'argent', 'temps', 'langue', 'savoir'];
 function _htmlExtraitV3(d) {
   var m = d.metier, mo = d.moments || [], dts = d.doutes || [], NB = ['', 'Une chose vous faisait', 'Deux choses vous faisaient', 'Trois choses vous faisaient', 'Quatre choses vous faisaient'];
-  var offert = dts.slice().sort(function (a, b) { return _ORDRE_OFFERT.indexOf(a.sujet) - _ORDRE_OFFERT.indexOf(b.sujet); })[0], fo = m && (m.tuiles || []).filter(function (t) { return t.t === 'Formation'; })[0], em = m && (m.tuiles || []).filter(function (t) { return t.t === 'Embauche'; })[0];
+  var offert = dts.slice().sort(function (a, b) { return (a.faible ? 9 : 0) - (b.faible ? 9 : 0) || _ORDRE_OFFERT.indexOf(a.sujet) - _ORDRE_OFFERT.indexOf(b.sujet); })[0], fo = m && (m.tuiles || []).filter(function (t) { return t.t === 'Formation'; })[0], em = m && (m.tuiles || []).filter(function (t) { return t.t === 'Embauche'; })[0];
   var h = '<div class="xt"><div class="xt-nuit"><p class="xt-qui">' + _xV3((d.prenom ? d.prenom + ', voici' : 'Voici') + ' le début de votre rapport') + '</p><h3 class="xt-tete">' + _xV3(d.phrase || (mo.length ? 'Voici ce que je retiens de vous.' : 'Voici où vous pouvez aller.')) + '</h3>'
     + (mo.length ? '<p class="xt-in">' + _xV3(mo.length > 1 ? 'Vous m\u2019avez raconté ' + ['', '', 'deux', 'trois'][mo.length] + ' moments. Je les ai mis côte à côte.' : 'Vous m\u2019avez raconté un moment. Il compte.') + '</p>' + _momentsExtrait(d) : '')
     + (d.fil && mo.length > 1 ? '<i class="xt-trait" aria-hidden="true"></i><div class="xt-lien"><b>Ce qui les relie</b><p>' + _xV3(d.fil) + '</p></div>' : '') + '</div>';
@@ -18443,11 +18443,28 @@ function _doutesCodeV3() {
   return out;
 }
 
+function _salaireSansChiffreV3(n, q, nom) {
+  var dit = Number((n.match(/\d{4,5}/) || [])[0]) || 0, veut = dit || Number((String(q.revenuMin || '').match(/^\d{4}/) || [])[0]) || 0, brut = dit && /\bbrut\b/.test(n), l = ['Nos sources ne donnent pas de salaire fiable pour ' + (nom ? 'le métier « ' + nom + ' »' : 'ce métier') + ', et je ne vais pas en inventer un.'];
+  if (veut && !brut) l.push('Pour garder CHF ' + _milleDouteV3(veut) + ' après l\u2019AVS et le chômage, il faut au moins CHF ' + _milleDouteV3(Math.ceil(veut / 0.936 / 10) * 10) + ' brut par mois. Un peu plus, même : le 2e pilier et l\u2019assurance accidents se retirent aussi.');
+  l.push('Pour savoir ce que ça paie, la Confédération a un calculateur gratuit, Salarium : il donne une estimation selon la branche, la région et l\u2019âge.');
+  return { dit: l, demander: 'Quel est le salaire brut au départ, et sur douze ou treize mois ?', liens: [['Salarium, le calculateur de salaires de la Confédération', 'https://www.salarium.bfs.admin.ch/']], faible: true,
+    promesse: veut && !brut ? 'Le salaire brut qu\u2019il vous faut pour y arriver, et où vérifier ce que ce métier paie.' : 'Où vérifier ce que ce métier paie, et la question à poser.' };
+}
+
+function _payerFormationV3(ch, q, front) {
+  var ne = !front && q.canton === 'NE' && q.diplome === 'aucun' && /^cfc|preciser/.test(ch.cle), l = [];
+  if (ne) l.push('Le canton de Neuchâtel peut payer tout ou partie d\u2019un CFC d\u2019adulte, pour les personnes qui y habitent et qui n\u2019ont pas encore de titre professionnel.');
+  l.push('Avant de payer quoi que ce soit, demandez à votre employeur : il prend parfois une partie des frais.' + (front ? '' : ' Demandez aussi une bourse à votre canton. Et si vous êtes au chômage, l\u2019assurance-chômage peut financer des cours : parlez-en à l\u2019ORP.'));
+  l.push('Si les frais restent élevés, demandez à l\u2019école de payer en plusieurs fois.');
+  return { dit: l, demander: front ? 'Quelles aides existent pour une personne frontalière ?' : 'Dans ma situation, qui peut payer cette formation ?', liens: (ne ? [['Le CFC d\u2019adulte à Neuchâtel', 'https://www.ne.ch/cpa']] : []).concat([['Comment financer sa formation, sur orientation.ch', 'https://www.orientation.ch/fr/comment-financer-sa-formation']]),
+    promesse: ne ? 'Ce que votre canton peut payer, et à qui d\u2019autre demander avant de sortir un franc.' : 'Qui peut payer à votre place, et dans quel ordre demander.' };
+}
+
 function _repondreDouteV3(x, top, d, aidesPayer) {
   var ch = _cheminV3(top), s = (d.metier && d.metier.salaire) || {}, tu = (d.metier && d.metier.tuiles) || [], t = function (nom) { return tu.filter(function (y) { return y.t === nom; })[0]; }, n = _normDouteV3(x.cite), q = _repV3() || {}, front = false;
   try { front = quizAnswers.ancrage === 'frontalier'; } catch (e) {}
   if (x.sujet === 'salaire') {
-    if (!s.deb) return null;
+    if (!s.deb) return _salaireSansChiffreV3(n, q, d.metier && d.metier.nom);
     var veut = Number((n.match(/\d{4,5}/) || [])[0]) || 0, brut = veut && /\bbrut\b/.test(n), net = Math.round(s.deb * 0.936 / 10) * 10, ref = brut ? s.deb : net, plus = !brut && (front || q.diplomeOu === 'ailleurs' || (q.dureeSuisse && q.dureeSuisse !== 'toujours')) ? 1.3 : 1.15;
     var tete = !veut ? '' : ref < veut ? 'Au départ, non.' : brut ? 'Oui, d\u2019après nos sources.' : ref < veut * plus ? 'Au départ, c\u2019est possible mais serré.' : 'Oui, il y a de la marge.';
     return { dit: [(tete + ' Le salaire de départ est de CHF ' + _milleDouteV3(s.deb) + ' brut par mois.').trim() + _netCertainV3(s.deb), s.exp ? 'Avec de l\u2019expérience : CHF ' + _milleDouteV3(s.exp) + ' brut.' : ''].filter(Boolean), demander: 'Une fois tout retiré, il reste combien le premier mois ?', liens: [], promesse: 'Ce qu\u2019il reste vraiment sur le salaire de départ, et la question à poser avant de signer.' };
@@ -18478,7 +18495,7 @@ function _repondreDouteV3(x, top, d, aidesPayer) {
     return { dit: dit, demander: 'Avez-vous déjà engagé quelqu\u2019un de mon âge qui débutait ?', liens: (app ? [['Faire un apprentissage en Suisse, sur orientation.ch', 'https://www.orientation.ch/fr/faire-un-apprentissage-en-suisse']] : []).concat(front ? [] : [['Le bilan gratuit viamia', 'https://viamia.ch/fr/']]), promesse: 'Ce que dit la règle, et la question franche à poser à quelqu\u2019un du métier.' };
   }
   if (x.sujet === 'argent') {
-    if (!aidesPayer.length) return null;
+    if (!aidesPayer.length) return _payerFormationV3(ch, q, front);
     return { dit: ['Avant de payer quoi que ce soit, demandez :'].concat(aidesPayer.slice(0, 2).map(function (r) { return r.nom + '. ' + r.ce_que_fait; })), demander: '', liens: aidesPayer.slice(0, 2).filter(function (r) { return /^https:/.test(r.url || ''); }).map(function (r) { return [r.nom, r.url]; }), promesse: aidesPayer.length > 1 ? 'Les aides à demander avant de payer une formation.' : 'L\u2019aide à demander avant de payer une formation.' };
   }
   if (x.sujet === 'temps') {
@@ -18499,10 +18516,21 @@ function _doutesVivantV3(v, top, d, data) {
   
   tous = tous.filter(function (x) { return x.sujet === 'salaire' && /\d{4}/.test(_normDouteV3(x.cite)); }).concat(tous.filter(function (x) { return x.sujet !== 'salaire' || !/\d{4}/.test(_normDouteV3(x.cite)); }));
   var deb = tous.filter(function (x) { return x.sujet === 'savoir'; }).map(function (x) { return _apprendreV3(x.cite, top.id); }).filter(Boolean)[0]; d._debut = deb || null;
-  return tous.map(function (x) {
-    if (vus[x.sujet]) return null; var r = _repondreDouteV3(x, top, d, payer); if (!r) return null;
-    vus[x.sujet] = 1; return Object.assign({ sujet: x.sujet, n: x.n, cite: _majuscule(x.cite) }, r);
-  }).filter(Boolean).sort(function (a, b) { return a.n - b.n; }).slice(0, 4);
+  
+  var out = [], seul = function (t) { return ' ' + _normCiteV3(t) + ' '; }, touche = function (a, b) { a = seul(a); b = seul(b); return a.indexOf(b) !== -1 || b.indexOf(a) !== -1; };
+  var bout = function (y) { return String(y.cite).split(/\s*[,;]\s*|\s+(?=(?:et|mais)\s)/).map(function (p) { return p.replace(/^(et|mais bon|mais)\s+/i, '').trim(); }).filter(function (p) { return _normCiteV3(p).split(' ').length > 2 && _SUJETS_DOUTE_V3[y.sujet].fort.test(_normDouteV3(p)); })[0] || ''; };
+  tous.forEach(function (x) {
+    if (vus[x.sujet]) return; var r = _repondreDouteV3(x, top, d, payer); if (!r) return;
+    var meme = out.filter(function (y) { return y.n === x.n && touche(y.cite, x.cite); })[0], cite = x.cite;
+    if (meme && tous.some(function (y) { return y !== x && y.sujet === x.sujet && !(y.n === meme.n && touche(y.cite, meme.cite)) && _repondreDouteV3(y, top, d, payer); })) return;   
+    if (meme) {
+      var b1 = bout(meme), b2 = bout(x);
+      if (b1 && b2 && !touche(b1, b2)) { meme.cite = _majuscule(b1); cite = b2; }
+      else { vus[x.sujet] = 1; meme.dit = meme.dit.concat(r.dit); meme.liens = meme.liens.concat(r.liens); if (!meme.demander) meme.demander = r.demander; return; }
+    }
+    vus[x.sujet] = 1; out.push(Object.assign({ sujet: x.sujet, n: x.n, cite: _majuscule(cite.replace(/^mais bon,? /i, '')) }, r));
+  });
+  return out.sort(function (a, b) { return a.n - b.n; }).slice(0, 4);
 }
 
 
