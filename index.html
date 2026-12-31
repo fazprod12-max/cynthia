@@ -2219,7 +2219,7 @@ textarea.chat-input{
     </div>
   </div></nav>
 
-  <section class="lp-hero ac-hero" data-place-ouverte="non"><div class="ac-wrap ac-hgrid">
+  <section class="lp-hero ac-hero" data-place-ouverte="oui"><div class="ac-wrap ac-hgrid">
     <div>
       <h1>Vous savez que ça doit changer. <span>Reste à savoir vers quoi.</span></h1>
       <p class="lp-lead ac-lead">Racontez votre parcours à Cynthia, qui pose les bonnes questions. Vous repartez avec des pistes de métiers suisses, leurs salaires, et un premier pas concret.</p>
@@ -9500,7 +9500,7 @@ async function _fetchProxyV3(body) {
   return last;
 }
 
-const ENTRETIEN_PLACE_PUBLIC = false;   
+const ENTRETIEN_PLACE_PUBLIC = true;    
 var _placeForce = null;   
 function _modePlace() {
   if (_placeForce !== null) return _placeForce;
@@ -9542,8 +9542,9 @@ async function _placeChercher() {
   try {
     var r = await _envoyerPlace({ etape: 'chercher', apres: msgs[msgs.length - 1].role === 'assistant', messages: msgs });
     if (course !== _placeCourse) return;   
+    if (finAvant !== _place.fin) return;   
     if (r.notes) _place.notes = r.notes;
-    if (r.bilan && finAvant === _place.fin) _place.bilan = r.bilan;
+    if (r.bilan) _place.bilan = r.bilan;
     try { _stashChat(); } catch (e) {}
   } catch (e) { console.warn('[CYNTH] recherche en coulisses :', String(e && e.message).slice(0, 120)); }
 }
@@ -9568,6 +9569,8 @@ async function _callPlace(messages) {
 }
 
 function _placeApresReponse(conclusion) {
+  
+  if (conclusion) { _placeCourse = { promesse: null, occupe: false, encore: false, jeton: _placeCourse.jeton }; }
   var p = _placeLancerRecherche();
   if (conclusion) Promise.race([p, _placeAttente(20000)]).then(function () { _preparerRapportEnFond(); }).catch(function () {});
 }
@@ -9585,7 +9588,7 @@ function _placeCloture(gratuit, prix, btn, input) {
 }
 
 async function _placeAvantRapport() {
-  if (_placeCourse.promesse) await Promise.race([_placeCourse.promesse, _placeAttente(15000)]);
+  if (_placeCourse.promesse) await Promise.race([_placeCourse.promesse, _placeAttente(45000)]);
   var b = _place.bilan; if (!b) return;
   var connus = function (l) { return (Array.isArray(l) ? l : []).filter(function (id) { return METIERS_DB.some(function (m) { return m.id === id; }); }); };
   var dit = function (t) { t = _sansQuestionsPersonne(String(t || '')); return t && _citationDiteRapport(t) ? t.replace(/[.\s]+$/, '') : ''; };
@@ -9594,6 +9597,7 @@ async function _placeAvantRapport() {
     autres: (b.autres || []).map(function (x) { return String(x).slice(0, 80); }), dehors: dit(b.dehors), vie: dit(b.vie), allume: dit(b.allume), plusJamais: dit(b.plusJamais) };
   var pas = dit(b.premierPas); if (pas && _premierPasActionV3(pas)) _etatV3.premierPas = pas;
   _etatV3.place.pasPropose = String(b.pasPropose || '').slice(0, 300);
+  _etatV3.place.aVerifier = String(b.aVerifier || '').slice(0, 420); _etatV3.place.diplomes = b.diplomes && typeof b.diplomes === 'object' ? b.diplomes : {};
 }
 
 function _aRegarderV3(id) { var pl = (typeof _etatV3 !== 'undefined' && _etatV3 && _etatV3.place) || null; return !!pl && pl.choisis.indexOf(id) === -1 && pl.regarder.indexOf(id) !== -1; }
@@ -10182,7 +10186,7 @@ function _marquerModele(info) {
 }
 
 async function callCynthAI(messages) {
-  if ((typeof _modePlace === 'function' && _modePlace())) return _callPlace(messages);   
+  if ((typeof _modePlace === 'function' && _modePlace())) return _callPlace(messages);
   if (_modeV3()) return _callCynthAIv3(messages);   
   if (!GROQ_PROXY_URL || GROQ_PROXY_URL.includes('VOTRE_SUBDOMAIN')) throw new Error('no-proxy');
 
@@ -11278,6 +11282,8 @@ function confirmEndChat() {
     showToast('💬','La conversation est encore courte : continuez quelques échanges pour obtenir un rapport vraiment personnalisé !','info',4500);
     return;
   }
+  
+  if (synthesisFired) { doEndChat(); return; }
   
   document.getElementById('end-modal-bg').classList.add('show');
 }
@@ -14022,7 +14028,10 @@ function _retrograderContradictions(topMetiers, phrasesNeg) {
   if (!familiesNiees.length) return topMetiers;
 
   const principaux = [], pistes = [];
+  
+  const choisis = typeof _etatV3 !== 'undefined' && _etatV3 && _etatV3.place ? _etatV3.place.choisis : [];
   topMetiers.forEach(m => {
+    if (choisis.indexOf(m.id) !== -1) { (m.type === 'piste' ? pistes : principaux).push(m); return; }
     
     
     const aAcquerir = _normaliserTexte([
@@ -14514,6 +14523,11 @@ function _ordrePlanV3(ids, metiersRetenus) {
   } catch (e) { return ids; }
 }
 
+function _phraseContradictionV3(m) {
+  var c = { programmation: 'de la programmation', mathematiques: 'des mathématiques', comptabilite: 'de la comptabilité', 'effort physique': 'un effort physique', vente: 'de la vente', conduite: 'de conduire' }[m._retrograde || m._contradiction];
+  return c ? 'Il demande aussi ' + c + ', et vous avez dit que ce n’est pas votre fort ou pas votre envie.' : 'Il demande aussi une chose que vous avez dit ne pas vouloir ou ne pas savoir faire.';
+}
+
 function _ressemblanceV3(m) {
   var partie = function (t) { return { niveau: 'partie', raison: t }; };
   if (!m) return partie('');
@@ -14524,7 +14538,7 @@ function _ressemblanceV3(m) {
     var sans = _ressemblanceV3(Object.assign({}, m, { _conditionRefusee: '' }));
     return { niveau: sans.niveau, raison: sans.raison + ' À vérifier chez l’employeur : ' + dep.join(' et ') + ', que vous ne voulez plus subir.' };
   }
-  if (m._retrograde || m._contradiction) return partie('Il demande aussi une chose que vous avez dit ne pas vouloir ou ne pas savoir faire.');
+  if (m._retrograde || m._contradiction) return partie(_phraseContradictionV3(m));
   if (m._noteRelache || m._noteMiroir) return partie(m._noteMiroir ? 'Il ressemble à une journée que vous avez écartée pendant l’entretien.' : 'Ce qui manque encore est écrit plus bas.');
   if (m._cadre) return partie('C’est un métier que vous connaissez déjà, dans un autre cadre.');
   if (m._choixMiroir && !_aRegarderV3(m.id)) return { niveau: 'fort', raison: _libChoixV3(m.id) === 'Le métier que vous avez choisi' ? 'C’est le métier que vous avez choisi pendant l’entretien.' : 'C’est la journée que vous avez choisie pendant l’entretien.' };
@@ -17948,7 +17962,7 @@ var _CONSIGNE_VIVANT = [
   '"veut": [{"n": numéro, "t": "ce qu\u2019elle a DIT vouloir, aimer ou chercher (une chose faite une fois n\u2019est pas un souhait), 2 à 8 mots, commence par un verbe à l\u2019infinitif ou un nom, sans « mes » ni « mon »"}],',
   '"neveut": [{"n": numéro, "t": "la chose refusée, 2 à 8 mots, SANS négation : « Porter des palettes », pas « Ne plus porter »"}],',
   '"metiers": [{"id": "identifiant exact", "pourquoi": "2 ou 3 phrases courtes. La première part d\u2019un geste qu\u2019elle a raconté. La suivante dit où ce geste se retrouve dans la JOURNÉE de ce métier. S\u2019il y a un doute sérieux, la dernière le dit franchement."}],',
-  '"dire": "La phrase exacte qu\u2019elle dit au guichet d\u2019orientation, à la première personne, avec sa situation et UNE question. 35 mots au plus.",',
+  '"dire": "La phrase exacte qu\u2019elle dit au guichet d\u2019orientation, à la première personne, avec sa situation et UNE question. Ce qu\u2019elle prévoit de faire n\u2019est pas encore fait : « je voudrais me former », jamais « je me forme ». 35 mots au plus.",',
   '"avant": "Seulement si elle connaît déjà quelqu\u2019un ou un endroit où ce métier se fait (elle l\u2019a dit, tu peux citer la phrase) : une phrase qui l\u2019y envoie en premier. Jamais de « si vous connaissez ». Sinon null.",',
   '"message": "Le message qu\u2019elle enverrait à une personne ou une entreprise du PREMIER métier pour passer une demi-journée sur place. Première personne, simple, poli. Commence par Bonjour, finit par Merci et son prénom. 45 mots au plus. Un seul fait vrai sur elle. Retours à la ligne après Bonjour et avant Merci.",',
   '"questions": ["3 questions qu\u2019ELLE posera à ce professionnel, sur SON métier à lui (« vous » = le professionnel, jamais elle), 12 mots au plus. Au moins une porte sur ce qu\u2019elle refuse ou craint."],',
@@ -18253,6 +18267,15 @@ function _tuilesMetierV3(m) {
   else out.push({ e: dit || m._accesFerme ? 'att' : ch.rapide || ch.cle === 'experience' || ch.cle === 'emploi' ? 'ok' : 'voir', i: 'ecole', t: 'Formation', g: ch.titre, p: _phraseCourteV3(texte, 230), dit: dit || '', w: texte.length > 90 ? 1 : 0 });
   var ca = CONDITIONS_ACCES[m.id];
   if (ca && !deja && !m._accesFerme) out.push({ e: 'voir', i: 'porte', t: 'Pour y entrer', g: 'Une condition', p: _majuscule((/^à /.test(ca.x || '') ? '' : 'Il faut ') + (ca.x || (ca.t === 'domaine' ? 'une expérience dans ' + ca.d : ca.d))) + '.', w: 1 });
+  
+  var q3 = _repV3() || {}, pl = (typeof _etatV3 !== 'undefined' && _etatV3 && _etatV3.place) || null;
+  if (q3.diplomeOu === 'ailleurs' && q3.diplome && q3.diplome !== 'aucun' && !deja) {
+    var dOff = pl && pl.diplomes && pl.diplomes[m.id] ? String(pl.diplomes[m.id]).replace(/\s*\(reconnaissance\.swiss[^)]*\)\s*$/, '') : '';
+    out.push({ e: 'voir', i: 'feuille', t: 'Votre diplôme', g: /^Reconnaissance obligatoire/.test(dOff) ? 'À faire reconnaître' : /^Pas obligatoire/.test(dOff) ? 'Utilisable tel quel' : 'À vérifier', w: 1,
+      p: (dOff ? _phraseCourteV3(dOff, 330) + ' Source : reconnaissance.swiss.' : 'La plupart des métiers n\u2019exigent aucune reconnaissance d\u2019un diplôme étranger : on postule directement. Vérifiez celui-ci sur reconnaissance.swiss.')
+        + (!/^Reconnaissance obligatoire/.test(dOff) && /^(universite|es_hes|hes)/.test(q3.diplome) ? ' Si un employeur demande ce que vaut votre diplôme universitaire, Swiss ENIC l\u2019atteste gratuitement, en trois mois environ.' : '') });
+  }
+  if (pl && pl.aVerifier && pl.choisis.concat(pl.regarder)[0] === m.id) out.push({ e: 'att', i: 'loupe', t: 'Dit pendant l\u2019entretien', g: '', p: _phraseCourteV3(pl.aVerifier, 400), w: 1 });
   var ma = _normaliserTexte(f.marche || '');
   if (/penurie|difficile/.test(ma)) out.push({ e: 'ok', i: 'loupe', t: 'Embauche', g: 'On en cherche', p: 'Un métier difficile à pourvoir.' });
   else if (/porteur/.test(ma)) out.push({ e: 'ok', i: 'loupe', t: 'Embauche', g: 'Marché porteur', p: _ouRecruteV3(ex) });
@@ -18264,8 +18287,8 @@ function _tuilesMetierV3(m) {
     out.push({ e: 'att', i: hor ? 'horloge' : dep ? 'porte' : 'corps', t: hor ? 'Vos horaires' : dep ? 'Vos trajets' : 'Ce que vous refusez', g: hor ? 'Parfois le soir ou le week-end' : dep ? 'Des déplacements' : _majuscule(c), p: hor || dep ? 'Cela dépend de l\u2019employeur : c\u2019est la première chose à demander.' : 'La fiche officielle en parle. À regarder sur place.' });
   });
   if (m._noteDos) out.push({ e: 'att', i: 'corps', t: 'Votre dos', g: 'À vérifier', p: 'Demandez ce qu\u2019on porte, et combien de temps on reste assis.' });
-  if (ex.ce_qui_use) out.push({ e: 'voir', i: 'corps', t: 'Ce qui use', g: '', p: _phraseCourteV3(ex.ce_qui_use, 210), w: 1 });
-  var note = m._noteMiroir || m._noteRelache || (m._retrograde || m._contradiction ? 'Il demande aussi une chose que vous avez dit ne pas vouloir ou ne pas savoir faire.' : '');
+  if (ex.ce_qui_use) out.push({ e: 'voir', i: 'corps', t: 'Ce qui use', g: '', p: _majuscule(_phraseCourteV3(ex.ce_qui_use, 210)), w: 1 });
+  var note = m._noteMiroir || m._noteRelache || (m._retrograde || m._contradiction ? _phraseContradictionV3(m) : '');
   if (note) out.push({ e: 'att', i: 'feuille', t: 'À savoir', g: '', p: _phraseCourteV3(note, 220), w: 1 });
   if (ex.note_marche && !/^m[ée]tier (tr[èe]s )?polyvalent|difficile à pourvoir/i.test(ex.note_marche)) out.push({ e: 'voir', i: 'loupe', t: 'Le marché, franchement', g: '', p: _phraseCourteV3(ex.note_marche, 220), w: 1 });
   return out;
@@ -18277,6 +18300,13 @@ function _ouRecruteV3(ex) {
   var l = t.replace(/\s*\([^)]*\)/g, '').split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 3);
   return l.length ? _parenthesesV3(_majuscule(l.join(', ')).replace(/\.*$/, '.')) : '';
 }
+
+function _netCertainV3(d) {
+  var n = String(Math.round(d * 0.936 / 10) * 10).replace(/(\d)(\d{3})$/, '$1\u00a0$2'), v = _repV3() || {}, front = false;
+  try { front = quizAnswers.ancrage === 'frontalier'; } catch (e) {}
+  var venu = !front && (v.diplomeOu === 'ailleurs' || (v.dureeSuisse && v.dureeSuisse !== 'toujours'));
+  return ' Après l\u2019AVS et le chômage, il reste environ ' + n + '. À retirer encore : le 2e pilier et l\u2019assurance accidents, selon l\u2019employeur' + (front ? ', puis l\u2019impôt' : venu ? ', et l\u2019impôt si vous n\u2019avez pas le permis C' : '') + '.';
+}
 function _salaireVivantV3(m, min) {
   var f = METIERS_DB.find(function (x) { return x.id === m.id; }) || {}, d = _salaireAffichable(f.salaire_debut || '') ? _salaireDebutNombre(f) : null, x = _salaireAffichable(f.salaire_exp || '') ? _salaireExpNombre(f) : null;
   if (!d) return { e: 'voir' };
@@ -18284,8 +18314,9 @@ function _salaireVivantV3(m, min) {
   if (min) {
     if (d < min) { s.e = 'att'; s.note = 'C\u2019est du brut, et c\u2019est déjà sous le minimum que vous avez donné.'; }
     else if (d < min * 1.2) { s.e = 'att'; s.note = 'C\u2019est du brut. En net, le départ peut passer sous votre minimum : demandez-le à l\u2019embauche.'; }
-    else { s.e = 'ok'; s.note = 'C\u2019est du brut. Le net sera plus bas : demandez-le à l\u2019embauche.'; }
+    else { s.e = 'ok'; s.note = 'C\u2019est du brut : le net sera plus bas.'; }
   }
+  s.note += _netCertainV3(d);
   if (par) s.note += ' Montant relevé ' + par.replace(/^à/, 'à') + '.';
   return s;
 }
@@ -18350,12 +18381,17 @@ function _construireVivantV3(data, prenom) {
   var et = (v.etapes || []).map(function (x) { return x.slice(); });
   if (!et.length && top) et = [['Cette semaine', 'Envoyer le message à une personne qui fait ce métier.'], ['Ce mois-ci', 'Passer une demi-journée sur place. Noter ce qui vous plaît, et ce qui vous gêne.'], ['Ensuite', 'Si c\u2019est oui, demander au guichet la formation et les aides. Si c\u2019est non, regarder la piste suivante.']];
   var pas = rv.premierPas ? String(rv.premierPas).replace(/[.\s]+$/, '') : '';
-  if (pas) { if (et.length) et[0] = ['Cette semaine', 'Votre premier pas : « ' + pas + ' ».']; else et = [['Cette semaine', 'Votre premier pas : « ' + pas + ' ».']]; }
+  
+  var flou = /(^|[^a-zà-ÿ])(lui|leur|l['’]|le|la|les) [a-zà-ÿ]+/i.test(pas) && /^(je|j['’])/i.test(pas), clair = flou && et.length && _racinesCommunesV3(et[0][1], pas) ? et[0][1].replace(/[.\s]+$/, '') : '';
+  if (clair) et[0] = ['Cette semaine', clair + '. Vos mots : « ' + pas + ' ».'];
+  else if (pas) { if (et.length) et[0] = ['Cette semaine', 'Votre premier pas : « ' + pas + ' ».']; else et = [['Cette semaine', 'Votre premier pas : « ' + pas + ' ».']]; }
   d.etapes = et;
   var date = ''; try { date = String(quizAnswers.engagementDate || ''); } catch (e) {}
   date = pas && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date.split('-').reverse().join('.') : '';
   var fin = v.fin || {};
   d.fin = { souvenir: fin.souvenir || '', phrase: fin.phrase || '', geste: pas ? (fin.geste && _racinesCommunesV3(fin.geste, pas) ? fin.geste.replace(/([^.!?])$/, '$1.') : 'Cette semaine : « ' + pas + ' ».') + (date ? ' Vous l\u2019avez prévu le ' + date + '.' : '') : fin.geste || (top ? 'Cette semaine : un seul message à envoyer.' : '') };
+  
+  if (fin.phrase && fin.geste && !date) { var _mg = _normCiteV3(fin.geste).split(' ').filter(function (w) { return w.length >= 4; }); if (_mg.length && _racinesCommunesV3(fin.phrase, fin.geste) >= _mg.length * 0.6) d.fin.geste = ''; }
   
   d.cv = (data.cv_bullets || []).filter(Boolean).slice(0, 5);
   var R = data.ressources_utiles || {}; vus = {};
