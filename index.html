@@ -1984,6 +1984,32 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 
 
 
+.conf-report--xt{padding:0;background:none;border:0;border-radius:0}
+.xt{color:var(--c-ink);font-size:16px;line-height:1.55}.xt p{margin:0}.xt h3{font-family:'Space Grotesk',sans-serif;line-height:1.2;margin:0;text-wrap:balance}
+.xt q{display:block;font:600 18px/1.4 'Space Grotesk',sans-serif;quotes:"«\00a0" "\00a0»";overflow-wrap:anywhere}
+.xt-nuit{background:linear-gradient(#0A211C,#164A3D);color:#fff;border-radius:20px;padding:26px 20px}
+.xt-qui{color:#F3C26B;font-weight:600;font-size:14px}.xt .xt-tete{font-size:25px;margin-top:8px}.xt .xt-in{margin:20px 0 14px;color:#D5E5DE}
+.xt-mo{background:#FAF6F0;color:#0E2A24;border-radius:16px;padding:16px 18px}.xt-ou{font-weight:600;color:#0F7A5F;font-size:14px}.xt-mo q{margin-top:4px}
+.xt-trait{display:block;width:3px;height:22px;background:#FF6F5E;margin:0 auto}
+.xt-lien{border:2px solid #FF6F5E;border-radius:16px;padding:16px 18px}.xt-lien b{color:#FFB3A8;font-size:14px}.xt-lien p{font:600 18px/1.4 'Space Grotesk',sans-serif;margin-top:4px}
+.xt-deja{background:#D9F0E6;border-radius:16px;padding:18px;margin-top:16px}.xt-deja small{color:#0F5F4B;font-weight:600;font-size:14px}.xt .xt-deja h3{font-size:23px;margin:3px 0 6px}
+.xt .xt-h{font-size:22px;margin:32px 0 12px}
+.xt-dt{background:#fff;border:1px solid var(--c-line);border-radius:16px;padding:17px 18px;margin-top:12px}.xt-dt q+p,.xt-dt p+p{margin-top:8px}.xt-dt.ouvert{background:#D9F0E6;border-color:#D9F0E6}
+.xt-dt .xt-r{color:#0F7A5F;font-weight:600;font-size:14px}.xt-dt .xt-r+p{margin-top:2px}
+.xt-portes,.xt-agir{list-style:none;margin:0;padding:0}.xt-portes li{padding:11px 0;border-bottom:1px solid var(--c-line);font:600 17px/1.3 'Space Grotesk',sans-serif}.xt-portes+p{margin-top:12px}
+.xt-agir li{display:grid;grid-template-columns:26px 1fr;gap:11px;padding:8px 0}.xt-ic{color:#0F7A5F}.xt-ic svg{width:23px;height:23px}
+.xt-ex{text-align:center}.xt .xt-ex{margin-top:18px}.xt-ex a{display:inline-block;padding:12px 6px;color:var(--c-emerald-d);font-weight:600}
+.xt-go,.conf-payer .btn-main{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:14px;background:#0F7A5F;color:#fff;font:700 17px 'Space Grotesk',sans-serif;cursor:pointer;box-shadow:none}.xt-go{margin-top:18px}
+.conf-payer .btn-main:disabled{background:#DDE5E1;color:#4F5E57;cursor:default;opacity:1;transform:none}
+.xt-sec{display:block;width:100%;min-height:48px;margin-top:8px;background:none;border:0;color:var(--c-emerald-d);font:600 15px Inter,sans-serif;text-decoration:underline;cursor:pointer}
+.conf-payer{border:2px solid #0F7A5F;border-radius:20px;padding:22px 18px 18px;background:#fff}
+.payer-prix{margin:0;font:700 23px/1.25 'Space Grotesk',sans-serif;color:var(--c-ink)}.payer-sous{margin:4px 0 12px;font-size:15px;color:var(--c-slate)}
+.conf-retient{margin:14px 0 6px;font-size:15px;line-height:1.5;text-align:center;color:var(--c-ink)}.conf-retient p{margin:0 0 12px}
+.conf-retient div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.conf-retient button{min-height:44px;padding:9px 14px;border-radius:12px;border:1px solid var(--c-line);background:#fff;color:var(--c-ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.conf-retient button:hover{border-color:#0F7A5F}.xt-go:focus-visible,.xt-sec:focus-visible,.conf-retient button:focus-visible{outline:3px solid #F3C26B;outline-offset:2px}
+#page-landing .ac .ac-exemple{margin:34px 0 0;text-align:center}#page-landing .ac .ac-exemple a{display:inline-block;padding:10px 4px;font-size:17px;font-weight:600;color:var(--ac-acc);text-decoration:underline;text-underline-offset:4px}.ac-exemple span{display:block;color:var(--c-muted);font-size:15px}
+
+
 #btn-download-rapport{
   font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:1rem;
   border-radius:100px;border:none;width:100%;padding:17px 28px;cursor:pointer;
@@ -2294,6 +2320,7 @@ textarea.chat-input{
         <p class="src">Rapport d'un testeur, publié avec son accord</p></div>
       <div class="ac-parts"><b>Dans le rapport</b><span>Vos moments</span><span>Votre parcours, remis en ordre</span><span>Ce que vous voulez, et ne voulez plus</span><span>Le métier qui vous ressemble</span><span>D'autres portes</span><span>À qui parler</span><span>Votre chemin</span><span>Des lignes pour votre CV</span><span>Les aides à demander</span></div>
     </div>
+    <p class="ac-exemple"><a href="exemple-rapport-profil-fictif.pdf" target="_blank" rel="noopener">Ouvrir un rapport complet en exemple (PDF) →</a><span>Profil fictif, entretien de test, rapport non retouché.</span></p>
   </div></section>
 
   <section id="lp-avis" class="ac-sec"><div class="ac-wrap">
@@ -2883,6 +2910,8 @@ textarea.chat-input{
         <button class="btn-outline" id="btn-download-rapport" style="border:none;cursor:pointer;font-family:inherit;opacity:.5;pointer-events:none;" onclick="downloadRapport()">⏳ Génération en cours…</button>
         
         
+        
+        <div id="conf-payer" class="conf-payer" style="display:none;">
         <div id="conf-premium-hint" style="display:none;max-width:430px;margin:0 auto 14px;text-align:center;"></div>
         
         
@@ -2893,8 +2922,19 @@ textarea.chat-input{
         <div id="cgv-erreur" role="alert" style="display:none;max-width:430px;margin:-6px auto 12px;font-size:13px;color:#B4472F;text-align:left;">Merci de cocher la case avant de continuer.</div>
         
         <button class="btn-main" id="btn-premium" style="display:none;" disabled onclick="startStripeCheckout()">
-          📄 Télécharger le rapport complet
+          Payer et ouvrir mon rapport
         </button>
+        </div>
+        <div id="conf-retient" class="conf-retient" style="display:none;" role="group" aria-labelledby="conf-retient-t">
+          <p id="conf-retient-t"><b>Vous hésitez ? Qu'est-ce qui vous retient&nbsp;?</b><br>Un clic suffit, sans votre nom.</p>
+          <div>
+            <button type="button" data-retient="prix" onclick="_direCeQuiRetient(this)">Le prix</button>
+            <button type="button" data-retient="pas_moi" onclick="_direCeQuiRetient(this)">Je ne me reconnais pas</button>
+            <button type="button" data-retient="deja_assez" onclick="_direCeQuiRetient(this)">J'ai déjà ce qu'il me fallait</button>
+            <button type="button" data-retient="confiance" onclick="_direCeQuiRetient(this)">Payer ici ne me rassure pas</button>
+            <button type="button" data-retient="reflechir" onclick="_direCeQuiRetient(this)">Je veux y réfléchir</button>
+          </div>
+        </div>
         <button class="btn-outline" onclick="gp('landing')">← Retour à l'accueil</button>
       </div>
       <div style="text-align:center;margin-top:18px;">
@@ -11612,6 +11652,104 @@ function _apercuRapport(data) {
 }
 
 
+var _extraitVoulu = false;   
+function _doitPayer() { return !CONFIG.RAPPORT_GRATUIT && !utilisateurAPaye(); }
+function _donneesExtrait() { var data = window._reportData; return data && data._vivant ? _construireVivantV3(data, _majusculePrenom(data.prenom || (typeof chatProfile !== 'undefined' && chatProfile.prenom) || '')) : null; }
+
+function _tropPeuDit(d) { return !!d && (d.moments || []).length < 2 && !(d.metier && d.metier.choisi); }
+function _peutContinuer() { return typeof _modePlace === 'function' && _modePlace() && Array.isArray(chatHistory) && chatHistory.length > 2 && (_place.reprises || 0) < 2; }
+function _proposerDeContinuer(d) { return _doitPayer() && !_extraitVoulu && _tropPeuDit(d) && _peutContinuer(); }
+function _icExtrait(n) { return '<span class="xt-ic">' + _icV3(n) + '</span>'; }
+function _momentsExtrait(d) {
+  return (d.moments || []).map(function (q, i) { return (i ? '<i class="xt-trait" aria-hidden="true"></i>' : '') + '<div class="xt-mo">' + (q.ou ? '<p class="xt-ou">' + _xV3(q.ou) + '</p>' : '') + '<q>' + _xV3(_majuscule(q.cite)) + '</q></div>'; }).join('');
+}
+function _htmlTropPeu(d) {
+  var m = d.metier, mo = (d.moments || []).length, court = (_repV3() || {}).formation === 'courte' && m && (m.tuiles || []).some(function (t) { return t.t === 'Formation' && t.dit; });
+  var nom = m ? /^[A-ZÀ-Ý][a-zà-ÿ]/.test(m.nom) ? m.nom.charAt(0).toLowerCase() + m.nom.slice(1) : m.nom : '';
+  return '<div class="xt"><div class="xt-nuit"><p class="xt-qui">' + _xV3((d.prenom ? d.prenom + ', je' : 'Je') + ' préfère être franche') + '</p><h3 class="xt-tete">' + _xV3('Je n\u2019ai pas encore trouvé ce qui vous va.') + '</h3>'
+    + (mo ? '<p class="xt-in">' + _xV3('Vous m\u2019avez raconté un moment. Il compte.') + '</p>' + _momentsExtrait(d) : '') + '</div>'
+    + (m ? '<div class="xt-dt"><p>' + _xV3(court ? 'Vous cherchez une formation courte. Ma meilleure piste pour l\u2019instant, ' + nom + ', demande plus que ça. Je ne veux pas vous vendre ça.' : 'Ma meilleure piste pour l\u2019instant : ' + nom + '. Elle s\u2019appuie sur trop peu de choses. Je ne veux pas vous la vendre comme ça.') + '</p></div>' : '')
+    + '<h3 class="xt-h">' + _xV3('On continue cinq minutes ?') + '</h3><p>' + _xV3('Racontez-moi une autre fois où quelque chose a marché grâce à vous, même une petite chose. C\u2019est gratuit, et ça m\u2019aide à mieux chercher.') + '</p>'
+    + '<button type="button" class="xt-go" id="xt-continuer" onclick="_continuerApresExtrait()">Continuer avec Cynthia</button><button type="button" class="xt-sec" id="xt-quandmeme" onclick="_extraitVoulu=true;_afficherApercu();_poserPaiement()">Voir quand même mon rapport</button></div>';
+}
+var _ORDRE_OFFERT = ['salaire', 'diplome', 'age', 'embauche', 'argent', 'temps', 'langue', 'savoir'];
+function _htmlExtraitV3(d) {
+  var m = d.metier, mo = d.moments || [], dts = d.doutes || [], NB = ['', 'Une chose vous faisait', 'Deux choses vous faisaient', 'Trois choses vous faisaient', 'Quatre choses vous faisaient'];
+  var offert = dts.slice().sort(function (a, b) { return _ORDRE_OFFERT.indexOf(a.sujet) - _ORDRE_OFFERT.indexOf(b.sujet); })[0], fo = m && (m.tuiles || []).filter(function (t) { return t.t === 'Formation'; })[0], em = m && (m.tuiles || []).filter(function (t) { return t.t === 'Embauche'; })[0];
+  var h = '<div class="xt"><div class="xt-nuit"><p class="xt-qui">' + _xV3((d.prenom ? d.prenom + ', voici' : 'Voici') + ' le début de votre rapport') + '</p><h3 class="xt-tete">' + _xV3(d.phrase || (mo.length ? 'Voici ce que je retiens de vous.' : 'Voici où vous pouvez aller.')) + '</h3>'
+    + (mo.length ? '<p class="xt-in">' + _xV3(mo.length > 1 ? 'Vous m\u2019avez raconté ' + ['', '', 'deux', 'trois'][mo.length] + ' moments. Je les ai mis côte à côte.' : 'Vous m\u2019avez raconté un moment. Il compte.') + '</p>' + _momentsExtrait(d) : '')
+    + (d.fil && mo.length > 1 ? '<i class="xt-trait" aria-hidden="true"></i><div class="xt-lien"><b>Ce qui les relie</b><p>' + _xV3(d.fil) + '</p></div>' : '') + '</div>';
+  if (m) h += '<div class="xt-deja"><small>' + _xV3(m.libChoix || (m.choisi ? 'Ce que vous avez choisi' : m.fort ? 'Le métier qui vous ressemble le plus' : 'La première piste à essayer')) + '</small><h3>' + _xV3(m.nom) + '</h3><p>' + _xV3([m.salaire && m.salaire.deb ? 'CHF ' + _milleDouteV3(m.salaire.deb) + ' brut par mois au départ.' : '', fo ? 'Formation : ' + fo.g.charAt(0).toLowerCase() + fo.g.slice(1) + '.' : '', em ? em.g + '.' : ''].filter(Boolean).join(' ')) + '</p></div>';
+  if (dts.length) h += '<h3 class="xt-h">' + _xV3(NB[dts.length] + ' hésiter. Je ne ' + (dts.length > 1 ? 'les ai pas oubliées.' : 'l\u2019ai pas oubliée.')) + '</h3>' + dts.map(function (x) {
+    return x === offert ? '<div class="xt-dt ouvert"><q>' + _xV3(x.cite) + '</q>' + x.dit.map(function (p) { return '<p>' + _xV3(p) + '</p>'; }).join('') + '</div>' : '<div class="xt-dt"><q>' + _xV3(x.cite) + '</q><p class="xt-r">Dans votre rapport</p><p>' + _xV3(x.promesse) + '</p></div>'; }).join('');
+  if ((d.pistes || []).length) h += '<h3 class="xt-h">' + _xV3('Et si ce n\u2019était pas ça ?') + '</h3><ul class="xt-portes">' + d.pistes.map(function (p) { return '<li>' + _xV3(p.nom) + '</li>'; }).join('') + '</ul><p>' + _xV3((d.pistes.length > 1 ? 'Pour chacun' : 'Pour celui-là aussi') + ' : la journée, la formation, ce qui colle et ce qui coince avec votre vie.') + '</p>';
+  var agir = [];
+  if (d.message) agir.push(['feuille', 'Un message déjà écrit, à envoyer à quelqu\u2019un du métier']);
+  if (d.guichet) agir.push(['tel', d.guichet.nom + ' : numéro, horaires et quoi leur dire']);
+  if ((d.etapes || []).length) agir.push(['porte', 'Votre chemin, étape par étape' + (d.etapes.some(function (e) { return /(^|[^a-zà-ÿ])(non|refus|pas de réponse)(?![a-zà-ÿ])/i.test(e[1]); }) ? ', même si on vous dit non' : '')]);
+  if ((d.cv || []).length) agir.push(['copie', d.cv.length > 1 ? 'Des lignes prêtes pour votre CV' : 'Une ligne prête pour votre CV']);
+  if (agir.length) h += '<h3 class="xt-h">' + _xV3('De quoi bouger dès demain') + '</h3><ul class="xt-agir">' + agir.map(function (a) { return '<li>' + _icExtrait(a[0]) + '<span>' + _xV3(a[1]) + '</span></li>'; }).join('') + '</ul>';
+  return h + '<p class="xt-ex"><a href="exemple-rapport-profil-fictif.pdf" target="_blank" rel="noopener">Voir un rapport complet (profil fictif, PDF)</a></p></div>';
+}
+
+function _extraitPourEcran() {
+  try { var d = _donneesExtrait(); return !d ? '' : _proposerDeContinuer(d) ? _htmlTropPeu(d) : _htmlExtraitV3(d); }
+  catch (e) { console.warn('[CYNTH] extrait :', e && e.message); return ''; }
+}
+
+function _poserPaiement() {
+  var el = function (id) { return document.getElementById(id); }, du = _doitPayer(), d = null; try { d = _donneesExtrait(); } catch (e) {}
+  var attendre = du && !!d && _proposerDeContinuer(d), voir = function (id, oui, mode) { var x = el(id); if (x) x.style.display = oui ? mode : 'none'; };
+  voir('conf-payer', du && !attendre, 'block'); voir('conf-premium-hint', du, 'block'); voir('btn-premium', du, 'inline-flex'); voir('conf-retient', du && !attendre, 'block');
+  var b = el('btn-download-rapport'); if (b) b.style.display = du ? 'none' : '';
+  var h2 = document.querySelector('#page-confirm .conf-card h2'); if (h2 && du) h2.textContent = attendre ? 'Avant votre rapport' : 'Votre rapport est prêt';
+  _direAvantRapport(attendre);
+}
+
+function _direAvantRapport(oui) {
+  var el = function (id) { return document.getElementById(id); }, t = document.querySelector('#att-pret .att-pret-titre, #att-pret b, #att-pret strong, #att-pret h3'), x = el('att-pret-texte'), o = el('att-ouvrir'), s = el('conf-sub'), e = el('att-envoyer'), g = el('global-toast');
+  if (!oui) {
+    if (!t || !t.dataset.avant) return;
+    t.textContent = t.dataset.avant; delete t.dataset.avant;
+    if (x) x.textContent = 'Vos réponses déjà données sont gardées. Vous pouvez finir ou ouvrir votre rapport tout de suite.';
+    if (o) o.textContent = 'Voir le début de mon rapport'; if (e) e.textContent = 'Envoyer, puis voir mon rapport'; if (s) s.textContent = 'Votre rapport est prêt.';
+    return;
+  }
+  if (t) { if (!t.dataset.avant) t.dataset.avant = t.textContent; t.textContent = 'J\'ai relu tout ce que vous m\'avez dit'; }
+  if (x) x.textContent = 'Je préfère vous dire quelque chose avant de vous montrer un rapport.';
+  if (o) o.textContent = 'Lire ce que j\'ai à vous dire';
+  if (e) e.textContent = 'Envoyer et lire la suite';
+  if (s) s.textContent = 'Merci. J\'ai tout relu.';
+  if (g) g.classList.remove('show');
+}
+
+function _continuerApresExtrait() {
+  if (!_peutContinuer()) return;
+  var fois = (_place.reprises || 0) + 1;
+  _place.fin = ''; _place.bilan = null; _place.reprises = fois; if (_place.etat) { _place.etat = Object.assign({}, _place.etat); delete _place.etat.fin; }
+  _placeCourse = { promesse: null, occupe: false, encore: false, jeton: _placeCourse.jeton + 1 };
+  synthesisFired = false; _optionsShown = false; _holdInputForOptions = false; _synthesisDone = false; chatWaiting = false; _entretienQuitte = false;
+  _rapportEnCours = null; window._reportData = null; _rapportPaye = null; _extraitVoulu = false; _att.actif = false;
+  if (_etatV3) { _etatV3.place = null; _etatV3.premierPas = null; }
+  _effacerRapportGarde(); try { sessionStorage.removeItem(_CHAT_FINI_KEY); } catch (e) {}
+  document.querySelectorAll('.page').forEach(function (p) { p.classList.remove('on'); });
+  document.getElementById('page-chat').classList.add('on'); window.scrollTo(0, 0);
+  var msgs = document.getElementById('chat-msgs'); if (msgs && !msgs.children.length) chatHistory.forEach(function (m) { if (m && m.content && m.role !== 'system') addChatBubble(m.role === 'user' ? 'user' : 'ai', m.content); });
+  var t = 'On reprend. Votre rapport attendra : je n\'ai pas encore assez d\'éléments pour vous donner une vraie direction.\n\nRacontez-moi une autre fois où quelque chose a marché grâce à vous, même une petite chose, au travail ou ailleurs. Qu\'est-ce qui s\'est passé ?';
+  addChatBubble('ai', t); var m = { role: 'assistant', content: t }; chatHistory.push(m); try { _attacherTrace(m, { fixe: 'reprise après l\'extrait' }); } catch (e) {}
+  var fin = document.getElementById('chat-end-btn'), saisie = document.getElementById('chat-input'), env = document.getElementById('chat-send-btn');
+  if (fin) fin.classList.remove('ready'); if (saisie) saisie.disabled = false; if (env) env.disabled = false;
+  var g = document.getElementById('global-toast'); if (g) g.classList.remove('show');
+  _poserEtatRapport(''); try { _stashChat(); } catch (e) {}
+}
+
+function _direCeQuiRetient(b) {
+  var z = document.getElementById('conf-retient'); if (!z || z.dataset.dit) return; z.dataset.dit = '1';
+  try { fetch(GROQ_PROXY_URL + '/retour', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ reponses: { retient: b.getAttribute('data-retient') }, meta: { ecran: 'extrait', langue: 'fr' } }) }).catch(function () {}); } catch (e) {}
+  z.innerHTML = '<p class="xt-merci" role="status">Merci, c\'est noté.' + (_gardeRefusee() ? '' : ' Votre rapport reste 48 heures sur cet appareil.') + '</p>';
+}
+
+
 function _afficherApercu() {
   try {
     
@@ -11621,11 +11759,14 @@ function _afficherApercu() {
       + "pour que vous sachiez ce qu'il contient avant de l'ouvrir.";
     const zone = document.querySelector('#page-confirm .conf-report');
     if (!zone) return;
-    const h = _apercuRapport(window._reportData);
+    const x = (window._reportData && window._reportData._vivant) ? _extraitPourEcran() : '';
+    const h = x || _apercuRapport(window._reportData);
     if (!h) return;
     zone.innerHTML = h;
     zone.classList.add('conf-report--apercu');
-    _gaObserverApercu(zone);   
+    zone.classList.toggle('conf-report--xt', !!x);
+    _gaObserverApercu((x && zone.querySelector('.xt-tete')) || zone);   
+    
   } catch (e) {  }
 }
 
@@ -11788,16 +11929,23 @@ function _attPret() {
   _attMajEtapes();
   var b = _progBouton();
   var o = _attEl('att-ouvrir');
-  if (o && b) o.textContent = (b.textContent || '').trim() || 'Ouvrir mon rapport';
-  var env = _attEl('att-envoyer'); if (env) env.textContent = 'Envoyer, puis ouvrir mon rapport';
+  
+  var _aPayer = false; try { _aPayer = !!b && b.style.display === 'none' && _doitPayer(); } catch (e) {}
+  if (o && _aPayer) o.textContent = 'Voir le début de mon rapport'; else if (o && b) o.textContent = (b.textContent || '').trim() || 'Ouvrir mon rapport';
+  var env = _attEl('att-envoyer'); if (env) env.textContent = _aPayer ? 'Envoyer, puis voir mon rapport' : 'Envoyer, puis ouvrir mon rapport';
   var sous = _attEl('att-merci-sous'); if (sous) sous.hidden = true;
   var txt = _attEl('att-pret-texte'); if (txt) txt.hidden = _att.fini;
   
   var sub = _attEl('conf-sub'); if (sub && /Je prépare votre rapport/.test(sub.textContent)) sub.textContent = sub.textContent.replace(/Je prépare votre rapport\. Cela prend en général deux à trois minutes\./, 'Votre rapport est prêt.');
   _attMontrer('att-pret', true);
   var liste = document.querySelector('#page-confirm .conf-report'); if (liste) liste.hidden = false;
+  try { var _d = _donneesExtrait(); if (_d && _proposerDeContinuer(_d)) _direAvantRapport(true); } catch (e) {}   
 }
-function _attOuvrir() { var b = _progBouton(); if (b) b.click(); }
+function _attOuvrir() {
+  var b = _progBouton(), x = document.querySelector('#page-confirm .conf-report');
+  if (b && x && b.style.display === 'none') { x.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+  if (b) b.click();
+}
 
 function _progArreter() {
   if (_progTimer) { clearInterval(_progTimer); _progTimer = null; }
@@ -11823,6 +11971,9 @@ function doEndChat(reouvert) {
   const btn = document.getElementById('btn-download-rapport');
   const loadDiv = document.getElementById('conf-loading');
   
+  _extraitVoulu = false;
+  ['conf-payer', 'conf-retient'].forEach(function (id) { const x = document.getElementById(id); if (x) x.style.display = 'none'; });
+  if (btn) btn.style.display = '';
   try { _progDemarrer(); } catch (e) {
     if (btn) { btn.disabled = true; btn.style.opacity = '.5'; btn.style.pointerEvents = 'none'; btn.innerHTML = '⏳ Génération en cours…'; }
   }
@@ -11862,16 +12013,12 @@ function doEndChat(reouvert) {
       
       const pBtn = document.getElementById('btn-premium');
       const pHint = document.getElementById('conf-premium-hint');
-      const showPay = !CONFIG.RAPPORT_GRATUIT && !utilisateurAPaye();
-      if (pBtn) {
-        pBtn.style.display = showPay ? 'inline-flex' : 'none';
-        pBtn.innerHTML = `📄 Télécharger le rapport complet`;
-        try { _syncBoutonPremium(); } catch (e) {}
-      }
+      const showPay = _doitPayer();
+      if (pBtn) { pBtn.innerHTML = _LIB_PAYER; try { _syncBoutonPremium(); } catch (e) {} }
       if (pHint) {
         pHint.style.display = showPay ? 'block' : 'none';
         
-        pHint.innerHTML = `<p style="margin:0 0 4px;font-size:15px;font-weight:600;color:var(--c-ink);">Rapport complet : ${CONFIG.PRIX_RAPPORT} CHF, entretien inclus.</p><p style="margin:0;font-size:13px;line-height:1.5;color:var(--c-slate);">Si le rapport ne vous apporte rien d'utile, écrivez-nous dans les 14 jours à <a href="mailto:${LEGAL.email}" style="color:var(--c-emerald-d);">${LEGAL.email}</a> : on le corrige, ou on vous rembourse.</p>`;
+        pHint.innerHTML = `<p class="payer-prix">${CONFIG.PRIX_RAPPORT} CHF, entretien inclus.</p><p class="payer-sous">Paiement unique, sans abonnement. À lire à l'écran et en PDF.</p><p style="margin:0;font-size:13px;line-height:1.5;color:var(--c-slate);">Si le rapport ne vous apporte rien d'utile, écrivez-nous dans les 14 jours à <a href="mailto:${LEGAL.email}" style="color:var(--c-emerald-d);">${LEGAL.email}</a> : on le corrige, ou on vous rembourse.</p>`;
       }
       
       try {
@@ -11879,7 +12026,8 @@ function doEndChat(reouvert) {
       } catch (uiErr) {
         console.error('[CYNTH] Rendu post-rapport en échec — le rapport lui-même est intact, seul l\'affichage des cartes a un problème :', uiErr);
       }
-      if (reouvert) { try { _afficherApercu(); } catch (e) {} }
+      try { _afficherApercu(); } catch (e) {}
+      try { _poserPaiement(); } catch (e) { console.error('[CYNTH] bloc du paiement :', e); }
       showToast('✅','Votre rapport est prêt !','success',5000);
     })
     .catch(e => {
@@ -17961,6 +18109,7 @@ var _CONSIGNE_VIVANT = [
   '"lien": "Ce que ces moments ont en commun, une phrase de 8 à 18 mots. null s\u2019il y a moins de deux moments.",',
   '"veut": [{"n": numéro, "t": "ce qu\u2019elle a DIT vouloir, aimer ou chercher (une chose faite une fois n\u2019est pas un souhait), 2 à 8 mots, commence par un verbe à l\u2019infinitif ou un nom, sans « mes » ni « mon »"}],',
   '"neveut": [{"n": numéro, "t": "la chose refusée, 2 à 8 mots, SANS négation : « Porter des palettes », pas « Ne plus porter »"}],',
+  '"doutes": [{"n": numéro de SON message, "cite": "ses mots EXACTS qui disent un doute, un obstacle ou une condition, 2 à 18 mots, une question est permise", "sujet": "un seul mot parmi : salaire, langue, savoir (une chose qu\u2019elle ne sait pas faire), diplome, age, argent (payer la formation), temps, embauche"}],',
   '"metiers": [{"id": "identifiant exact", "pourquoi": "2 ou 3 phrases courtes. La première part d\u2019un geste qu\u2019elle a raconté. La suivante dit où ce geste se retrouve dans la JOURNÉE de ce métier. S\u2019il y a un doute sérieux, la dernière le dit franchement."}],',
   '"dire": "La phrase exacte qu\u2019elle dit au guichet d\u2019orientation, à la première personne, avec sa situation et UNE question. Ce qu\u2019elle prévoit de faire n\u2019est pas encore fait : « je voudrais me former », jamais « je me forme ». 35 mots au plus.",',
   '"avant": "Seulement si elle connaît déjà quelqu\u2019un ou un endroit où ce métier se fait (elle l\u2019a dit, tu peux citer la phrase) : une phrase qui l\u2019y envoie en premier. Jamais de « si vous connaissez ». Sinon null.",',
@@ -17971,6 +18120,7 @@ var _CONSIGNE_VIVANT = [
   '}',
   'moments : 1 à 3, les plus précis, racontés par elle, chacun une histoire DIFFÉRENTE (deux messages sur la même histoire font un seul moment). veut et neveut : 1 à 3 chacun, les plus forts, sans « elle », « il » ni « lui » : « Qu\u2019on vous parle clairement ».',
   'parcours : sa vie remise dans l\u2019ordre, de la plus ancienne étape à aujourd\u2019hui, 2 à 6 étapes. Les postes, mais aussi ce qui a compté : une école, un départ, une arrivée dans un pays, une pause, une activité hors travail. Une étape qu\u2019elle croit perdue a sa place : dis ce qu\u2019elle y a fait. Si une étape contient un moment déjà raconté, dis en peu de mots le geste ou l\u2019habitude qu\u2019elle en garde, sans recopier la citation. « laisse » est null seulement si elle n\u2019a rien raconté de cette étape. Moins de deux étapes dites : une liste vide.',
+  'doutes : 0 à 4, un par sujet, seulement ce qui la fait hésiter devant le métier visé. Tu recopies ses mots, tu ne réponds pas : le rapport répond ailleurs, avec des sources. Aucun doute dit : une liste vide.',
   'metiers : un objet pour CHAQUE métier de la liste, dans le même ordre.',
   'etapes : 3 à 5, dans l\u2019ordre. La première dit « Cette semaine » : c\u2019est SON premier pas s\u2019il est donné, sinon envoyer le message. Ensuite « Ce mois-ci », « Le mois prochain », ou un vrai mois. Si elle a donné une échéance, la dernière étape tombe avant. Une étape dit quoi faire si la réponse est non.'
 ].join('\n');
@@ -18016,6 +18166,8 @@ function _faitsVivantV3(data) {
       + (m._conditionRefusee ? '\n  ATTENTION, elle refuse : ' + m._conditionRefusee : '')
       + (m._preuvesNb === 0 ? '\n  Lien faible avec ce qu\u2019elle a raconté : ne cite aucune de ses phrases ici, dis simplement ce que ce métier permettrait (son accès, sa journée) et ce qu\u2019il resterait à vérifier.' : '');
   }).join('\n'));
+  var _top = (data.top_metiers || [])[0], _deb = _top && _doutesCodeV3().filter(function (x) { return x.sujet === 'savoir'; }).map(function (x) { return _apprendreV3(x.cite, _top.id); }).filter(Boolean)[0];
+  if (_deb) l.push('\nPAR QUOI COMMENCER À APPRENDRE (vérifié ; une des premières étapes le dit, avant toute formation payante) : ' + _deb.etape);
   return { texte: l.join('\n'), siens: msg.siens, dits: Object.keys(msg.siens).map(function (k) { return msg.siens[k]; }).join(' ') + ' ' + (typeof _cvText !== 'undefined' && _cvText ? String(_cvText).slice(0, 4000) : '') };
 }
 
@@ -18152,6 +18304,7 @@ function _controlerVivantV3(brut, data, faits) {
       return _majuscule(t.replace(/[.\s]+$/, ''));
     }).filter(Boolean).slice(0, 3);
   });
+  v.doutes = _controlerDoutesV3(b.doutes, faits, rejeter);
   v.metiers = {};
   (Array.isArray(b.metiers) ? b.metiers : []).forEach(function (x) {
     if (!x || !(data.top_metiers || []).some(function (m) { return m.id === x.id; })) return;
@@ -18232,6 +18385,125 @@ async function _ajouterVivantV3(data) {
 }
 
 var ASSOCIATIONS_METIERS = {"notaire":["Fédération suisse des notaires (FSN)","https://www.schweizernotare.ch/"],"pharmacien":["Société suisse des pharmaciens pharmaSuisse","https://pharmasuisse.org"],"veterinaire":["Société des vétérinaires suisses (SVS)","https://www.gstsvs.ch"],"ergotherapeute":["Association suisse d’ergothérapie (EVS-ASE)","https://ergoterapia.ch/"],"journaliste":["Association suisse des journalistes spécialisés (AJS)","https://www.sfj-ajs.ch/fr/home"],"urbaniste":["Fédération suisse des urbanistes (FSU)","https://www.fsu-r.ch"],"ingenieur-civil":["Société suisse des ingénieurs et des architectes (SIA)","https://www.sia.ch/fr"],"ingenieur-environnement":["Association suisse des professionnels de l'environnement (ASEP)","https://www.svu-asep.ch"],"agent-proprete":["Association patronale des services du bâtiment","https://www.allpura.ch"],"hotellerie-intendance":["GastroSuisse","https://gastrosuisse.ch/fr"],"opticien":["OptiqueSuisse","http://www.optiquesuisse.ch"],"droguiste":["Association suisse des droguistes (ASD)","https://www.drogistenverband.ch"],"forestier-bucheron":["ForêtSuisse","https://www.foretsuisse.ch"],"agriculteur":["Association des groupements et organisations romands de l'agriculture (AGORA)","https://www.agora-romandie.ch"],"mecanicien-auto":["Union professionnelle suisse de l'automobile (UPSA): formation","https://www.agvs-upsa.ch"],"assistant-medical":["Association romande des assistantes médicales (ARAM)","https://aram-romandie.ch"],"physio":["Physioswiss","https://physioswiss.ch/"],"assistant-pharmacie":["Société suisse des pharmaciens (pharmaSuisse)","https://www.pharmasuisse.org"],"gestionnaire-commerce-detail":["Formation du commerce de détail Suisse (FCS)","https://www.bds-fcs.ch/de/"],"employe-commerce":["SecSuisse","https://www.secsuisse.ch/"],"gerant-magasin":["Formation du commerce de détail Suisse (FCS)","https://www.bds-fcs.ch/fr/"],"gestionnaire-fortune":["Swiss Financial Analysts Association (SFAA)","https://www.sfaa.ch/fr/ch-fr/home-francais/"],"expert-comptable":["EXPERTsuisse","https://www.expertsuisse.ch"],"conseiller-assurance":["Association suisse d'assurances (ASA)","https://svv.ch/fr"],"analyste-financier":["Swiss Financial Analysts Association (SFAA)","https://www.sfaa.ch/fr/ch-fr/home-francais/"],"employe-hotellerie":["OrTra Intendance Suisse","http://www.hauswirtschaft.ch"],"cuisinier":["Hôtel & Gastro Formation","https://www.hotelgastro.ch/fr"],"specialiste-restauration":["Hôtel & Gastro Formation","https://www.hotelgastro.ch/fr"],"receptionniste":["Gastrosuisse","https://gastrosuisse.ch/fr"],"chef-cuisine":["GastroSuisse","https://gastrosuisse.ch/fr"],"manager-hotellerie":["GastroSuisse","https://gastrosuisse.ch/fr"],"installateur-sanitaire":["Suissetec","https://suissetec.ch/fr/home.html"],"menuisier":["FRECEM, fédération romande du bois","https://www.frecem.ch"],"architecte":["Fédération des architectes suisses (FAS)","http://www.bsa-fas.ch"],"avocat":["Fédération suisse des avocats (FSA)","https://www.sav-fsa.ch"],"specialiste-rh":["Human Resources Swiss Exams (HRSE)","https://www.hrse.ch/fr"],"assistant-direction":["Suisse","https://www.secsuisse.ch"],"assurances-sociales":["Fédération suisse des employés en assurances sociales (FEAS)","https://www.feas-fias-svs.ch/"],"assistant-juridique":["Fédération suisse des avocats (FSA)","https://www.sav-fsa.ch/fr/home"],"formateur-adultes":["Fédération suisse pour la formation continue (FSEA)","https://www.alice.ch/fr"],"installateur-solaire":["Swissolar, Suisse romande","https://www.swissolar.ch/fr"],"conseiller-energetique":["Suissetec","https://suissetec.ch/fr"],"marketing-digital":["Formation du commerce de détail Suisse (FCS)","https://www.bds-fcs.ch/fr/"],"ux-designer":["Swiss Graphic Designers (SGD)","https://sgd.ch/fr"],"automaticien":["Swissmem","https://www.swissmem.ch/fr/index.html"],"electronicien":["Swissmem","https://www.swissmem.ch/fr/index.html"],"micromecanicien":["Convention patronale de l'industrie horlogère suisse (CP)","https://www.cpih.ch"],"technicien-maintenance":["fmpro, association suisse de la maintenance","https://www.fmpro-swiss.ch/fr"],"dessinateur-constructeur":["Swissmem","https://www.swissmem.ch/fr/index.html"],"operateur-production":["Association pour la formation des opérateurs/opératrices de machines automatisées (FOMA)","https://www.foma.ch/fr"],"chauffeur-poids-lourds":["Association suisse des transports routiers (ASTAG)","https://www.astag.ch"],"agent-transport-ferroviaire":["Swiss Logistics login","https://www.login.org/fr"],"assistant-dentaire":["Association suisse des assistantes dentaires (ASAD)","https://www.asad.ch"],"peintre-batiment":["Fédération suisse romande des entreprises de plâtriers-peintres (FREPP)","https://www.frepp.ch"],"carreleur":["Ceruniq","https://www.ceruniq.ch"],"couvreur":["Enveloppe des bâtiments Suisse","https://hoch-hinaus.ch/fr"],"agent-securite":["Association des entreprises suisses de services de sécurité (AESS)","https://vssu.org/fr/"],"boulanger-patissier":["Boulangers-confiseurs suisses (SBC)","https://www.swissbaker.ch"],"boucher-charcutier":["Union professionnelle suisse de la viande (UPSV)","http://www.upsv.ch"],"paysagiste":["JardinSuisse","https://www.jardinsuisse.ch/fr"],"agent-exploitation":["SFB Romandie, exploitation des bâtiments","https://betriebsunterhalt.ch/romandie/"],"recycliste":["Association suisse de recyclage du fer, du métal et du papier (VSMR)","https://www.vsmr.ch/fr"],"gerant-immobilier":["Union suisse des professionnels de l’immobilier (USPI)","https://uspi.ch/"],"concierge-immeuble":["Association romande des agents d'exploitation (SFB Romandie)","https://www.concierges.ch"],"graphiste":["Union suisse des graphistes (SGV)","https://www.sgv.ch/fr"],"polygraphe":["Association de l'industrie suisse de l'impression et de la communication dpsuisse","https://dpsuisse.ch/fr/home"],"laborantin":["Association genevoise pour les métiers de laboratoire (AGEMEL)","https://agemel.ch/"],"frigoriste":["Association suisse du froid (ASF): formation","https://www.asf-froid.ch"],"moniteur-conduite":["Association des services des automobiles (ASA)","https://asa.ch/fr/page-daccueil/"],"gardien-animaux":["Association suisse pour la formation en soins animaliers (ASFSA)","https://www.tierpfleger.ch"],"declarant-douane":["SPEDLOGSWISS","https://spedlogswiss.com/?changelc=fr-CH"],"gestionnaire-tourisme":["Fédération suisse du tourisme (FST)","https://www.stv-fst.ch/fr"],"geologue":["Société géologique suisse (SGS)","https://geolsoc.ch/fr"],"naturopathe":["Organisation du monde du travail de la médecine alternative suisse (OrTra MA)","https://www.oda-am.ch/fr/home"],"psychotherapeute":["Association suisse des psychothérapeutes","https://psychotherapie.ch/wspx/fr/"],"juriste":["Société suisse des juristes (SSJ)","https://www.sjg-ssj.ch/fr/societe"],"mecanicien-cycles":["2roues Suisse, section romande","https://2roues-romandie.ch"],"demenageur":["ASTAG, transports routiers","https://www.astag.ch"]};
+
+
+var _SUJETS_DOUTE_V3 = {
+  salaire: { large: /\b(net|brut|salaire|gagn\w+|pay\w*|paie|francs?|chf|loyer|vivre)\b|\d{4,}/, fort: /\b(besoin de|moins de|au moins|minimum|en dessous de) ([a-z]+ ){0,3}\d{4,5}\b|\b(ca|on) gagne combien\b|\bcombien (ca|on) gagne\b/ },
+  langue: { large: /\b(allemand|anglais|francais)\b/, fort: /\b(sans|parle pas|parle mal|parler pas|pas parler|pas un mot d|faut savoir|faut parler|faut|besoin d|niveau d|niveau en) (l |de l |d |le |bien |parler |savoir ){0,3}(allemand|anglais|francais)\b|\b(allemand|anglais|francais) ([a-z]+ ){0,4}(pas terrible|mauvais|nul|moyen|pas bon|insuffisant)\b/ },
+  savoir: { large: /\b(sais|savais|jamais|connais|niveau|nul|nulle|douee?|forte?|bon|bonne|capable|juste|aise)\b/, fort: /\b(sais|savais) (meme |vraiment |absolument |du tout )?pas\b|\bjamais (fait|appris|touche)\b|\bconnais (rien|pas)\b|\b(nul|nulle)\b|\bpas (tres |vraiment )?(douee?|forte?|bon|bonne|a l aise)\b/ },
+  diplome: { large: /\b(diplomes?|cfc|bac|licence|master|certificats?|papiers?|reconnaissance|equivalence)\b/, fort: /\bdiplomes? ([a-z]+ ){0,6}(reconn\w*|valid\w*|equival\w*|vaut|vaudra\w*|vaille|sert)\b|\b(pas de|pas les|pas le|aucun|sans|jamais eu de|jamais eu le) (diplomes?|cfc|bac|papiers?)\b/ },
+  age: { large: /\b(age|vieux|vieille|tard|\d\d ans|jeunes?)\b/, fort: /\ba mon age\b|\btrop (vieux|vieille|agee?)\b|\btrop tard pour\b/ },
+  argent: { large: /\b(payer|paie|paye|chere?|coute\w*|moyens|argent|financ\w*|budget)\b/, fort: /\bpas (les moyens|l argent|d argent|le budget)\b|\bqui (paie|paye|finance) (la |les |ma |mes |le )?(formation|cours|ecole|etudes)\b|\bformations? ([a-z]+ ){0,4}(chere?s?|coute|payer)\b|\b(chere?|coute|payer) ([a-z]+ ){0,3}formation\b/ },
+  temps: { large: /\b(temps|soirs?|enfants?|petits|horaires?|travail\w*|boulot|emploi|week)\b/, fort: /\bcours du soir ([a-z]+ ){0,3}(pas possible|impossible)\b|\bpas (le|assez de) temps (de |d |pour )(me |une |un |des |les )?(form\w+|etudi\w+|cours|ecole)\b|\bpeux pas (arreter|quitter|lacher) (de travailler|mon)\b/ },
+  embauche: { large: /\b(engag\w*|embauch\w*|trouver|postul\w*|candidat\w*|places?|refus\w*|repond\w*)\b/, fort: /\b(personne|aucun employeur) (ne )?(va |veut |voudra )?(me |m )(engag|embauch|prend|repond)\w*|\bqui (va|voudra|veut) (me |m )?(engag|embauch|prendre)\w*/ }
+};
+
+var _ORIENTATION_BASE_V3 = ['Améliorer ses compétences de base, sur orientation.ch', 'https://www.orientation.ch/fr/ameliorer-ses-competences-de-base'];
+var _APPRENDRE_V3 = [
+  { cle: 'programmer', re: /\b(programm\w*|coder|codage|python|sql)\b/, metiers: ['data-analyst', 'developpeur', 'informaticien'],
+    dit: 'Commencez par les bases d\u2019un langage, Python. Un cours en accès libre est écrit pour les personnes qui n\u2019ont jamais vu une ligne de code. Comptez environ 6 heures, en ligne, quand vous voulez.',
+    suite: { 'data-analyst': 'Ensuite seulement, SQL, la langue des bases de données : un autre cours en accès libre, environ 12 heures.' },
+    fin: 'Avant de payer une formation, finissez ce premier cours : vous saurez si ça vous plaît.',
+    lien: ['Le cours : les bases du langage Python (OpenClassrooms)', 'https://openclassrooms.com/fr/courses/7168871-apprenez-les-bases-du-langage-python'],
+    liens: { 'data-analyst': [['La suite : SQL (OpenClassrooms)', 'https://openclassrooms.com/fr/courses/7818671-requetez-une-base-de-donnees-avec-sql']] },
+    etape: 'Faire le premier cours de programmation en accès libre, avant de payer une formation.' },
+  { cle: 'ordinateur', re: /\b(ordinateurs?|informatique|clavier|mails?|internet)\b/,
+    dit: 'Il existe dans toute la Suisse des cours faits pour les adultes qui veulent être à l\u2019aise avec un ordinateur.', fin: 'Le guichet de votre canton vous dit lequel est près de chez vous, et ce qu\u2019il coûte.', lien: _ORIENTATION_BASE_V3,
+    etape: 'Demander au guichet un cours d\u2019ordinateur pour adultes, près de chez vous.' },
+  { cle: 'base', re: /\b(ecrire|orthographe|lire|calculer|calculs?|maths?)\b/,
+    dit: 'Il existe dans toute la Suisse des cours faits pour les adultes qui veulent reprendre l\u2019écriture ou le calcul.', fin: 'Le guichet de votre canton vous dit lequel est près de chez vous, et ce qu\u2019il coûte.', lien: _ORIENTATION_BASE_V3,
+    etape: 'Demander au guichet un cours de base pour adultes, près de chez vous.' }
+];
+function _milleDouteV3(n) { return String(n).replace(/(\d)(\d{3})$/, '$1 $2'); }
+function _normDouteV3(t) { return _normCiteV3(String(t || '').replace(/(\d)[\s\u00A0\u202F'’](?=\d{3}(?!\d))/g, '$1')); }
+function _apprendreV3(cite, id) { var n = _normDouteV3(cite); return _APPRENDRE_V3.filter(function (a) { return a.re.test(n) && (!a.metiers || a.metiers.indexOf(id) !== -1); })[0] || null; }
+
+function _controlerDoutesV3(l, faits, rejeter) {
+  return (Array.isArray(l) ? l : []).map(function (x) {
+    if (!x || !x.cite) return null;
+    var s = _SUJETS_DOUTE_V3[x.sujet], c = String(x.cite).trim().replace(/^[«"\s]+|[»"\s]+$/g, ''), n = _normCiteV3(c), m = faits.siens[Number(x.n)];
+    if (!s || !m || c.length > 150 || n.split(' ').length < 2 || (' ' + _normCiteV3(m) + ' ').indexOf(' ' + n + ' ') === -1) return rejeter('doute', 'pas ses mots', x.cite);
+    if (!s.large.test(_normDouteV3(c)) || _RE_LOURD_V3.test(c)) return rejeter('doute', 'ne parle pas de ' + x.sujet, x.cite);
+    return { n: Number(x.n), cite: c, sujet: x.sujet };
+  }).filter(Boolean);
+}
+
+function _doutesCodeV3() {
+  var n = 0, out = [];
+  (typeof chatHistory !== 'undefined' && chatHistory || []).forEach(function (m) {
+    if (!m || m.role !== 'user') return; n++;
+    String(m.content || '').split(/(?<=[.!?…])\s+|\n+/).forEach(function (p) {
+      p = p.trim(); if (!p || p.length > 150 || _RE_LOURD_V3.test(p)) return; var t = _normDouteV3(p);
+      Object.keys(_SUJETS_DOUTE_V3).forEach(function (s) {
+        if (!_SUJETS_DOUTE_V3[s].fort.test(t) || (s === 'savoir' && !_APPRENDRE_V3.some(function (a) { return a.re.test(t); }))) return;
+        out.push({ n: n, cite: p, sujet: s });
+      });
+    });
+  });
+  return out;
+}
+
+function _repondreDouteV3(x, top, d, aidesPayer) {
+  var ch = _cheminV3(top), s = (d.metier && d.metier.salaire) || {}, tu = (d.metier && d.metier.tuiles) || [], t = function (nom) { return tu.filter(function (y) { return y.t === nom; })[0]; }, n = _normDouteV3(x.cite), q = _repV3() || {}, front = false;
+  try { front = quizAnswers.ancrage === 'frontalier'; } catch (e) {}
+  if (x.sujet === 'salaire') {
+    if (!s.deb) return null;
+    var veut = Number((n.match(/\d{4,5}/) || [])[0]) || 0, brut = veut && /\bbrut\b/.test(n), net = Math.round(s.deb * 0.936 / 10) * 10, ref = brut ? s.deb : net, plus = !brut && (front || q.diplomeOu === 'ailleurs' || (q.dureeSuisse && q.dureeSuisse !== 'toujours')) ? 1.3 : 1.15;
+    var tete = !veut ? '' : ref < veut ? 'Au départ, non.' : brut ? 'Oui, d\u2019après nos sources.' : ref < veut * plus ? 'Au départ, c\u2019est possible mais serré.' : 'Oui, il y a de la marge.';
+    return { dit: [(tete + ' Le salaire de départ est de CHF ' + _milleDouteV3(s.deb) + ' brut par mois.').trim() + _netCertainV3(s.deb), s.exp ? 'Avec de l\u2019expérience : CHF ' + _milleDouteV3(s.exp) + ' brut.' : ''].filter(Boolean), demander: 'Une fois tout retiré, il reste combien le premier mois ?', liens: [], promesse: 'Ce qu\u2019il reste vraiment sur le salaire de départ, et la question à poser avant de signer.' };
+  }
+  if (x.sujet === 'langue') {
+    var l = (n.match(/\b(allemand|anglais|francais)\b/) || [])[0]; if (!l) return null;
+    var nom = { allemand: 'l\u2019allemand', anglais: 'l\u2019anglais', francais: 'le français' }[l], ex = METIERS_EXTRA[top.id] || {}, exige = LANGUE_EXIGEE[top.id] === l;
+    var phrase = [ex.note_marche, ex.voie_adulte, ex.ou_recrute].concat(ex.competences_detaillees || []).map(function (y) { return _decouperPhrases(String(y || '')).filter(function (p) { return new RegExp('(^| )' + l + '( |$)').test(_normCiteV3(p)); })[0]; }).filter(Boolean)[0] || '';
+    if (l === 'francais') return { dit: ['Dans toute la Suisse, il existe des cours pour les adultes qui veulent être plus à l\u2019aise en français.', 'Le guichet de votre canton vous dit lequel est près de chez vous, et ce qu\u2019il coûte.'], demander: 'Quel niveau de français faut-il vraiment pour ce poste, à l\u2019oral et à l\u2019écrit ?', liens: [_ORIENTATION_BASE_V3], promesse: 'Où trouver un cours fait pour les adultes, et la question à poser à l\u2019employeur.' };
+    return { dit: [exige ? 'Pour ce métier, ' + nom + ' est demandé.' : phrase ? 'Notre fiche en parle : « ' + phrase.replace(/[.\s]+$/, '') + ' ».' : 'Nos sources ne disent pas si ce métier demande ' + nom + '. Ça dépend de l\u2019employeur, et personne ne peut vous le promettre.',
+      exige ? 'À vérifier dans chaque offre : le niveau attendu.' : 'Vous pouvez le voir ce soir : ouvrez dix offres de ce métier et comptez celles qui demandent ' + nom + '. Vous saurez si la porte est ouverte sans.'],
+      demander: _majuscule(nom) + ' est-il indispensable pour ce poste, ou seulement un plus ?', liens: [['Voir les offres', d.metier.offres]].concat(l === 'allemand' ? [['Apprendre l\u2019allemand gratuitement, avec un test de niveau (Deutsche Welle)', 'https://learngerman.dw.com/fr/apprendre-lallemand/s-47990985']] : []),
+      promesse: exige ? 'Ce que l\u2019on attend vraiment, et la question à poser à l\u2019employeur.' : 'Comment le savoir en une soirée, et la question à poser à l\u2019employeur.' };
+  }
+  if (x.sujet === 'savoir') {
+    var a = _apprendreV3(x.cite, top.id); if (!a) return null;
+    return { dit: [a.dit, (a.suite && a.suite[top.id]) || '', a.fin].filter(Boolean), demander: 'Qu\u2019est-ce que vous apprendriez en premier, à ma place ?', liens: [a.lien].concat((a.liens && a.liens[top.id]) || []), promesse: a.cle === 'programmer' ? 'Par quoi commencer, dans quel ordre, et sans payer de formation tout de suite.' : 'Où apprendre près de chez vous, dans un cours fait pour les adultes.', etape: a.etape, cle: a.cle };
+  }
+  if (x.sujet === 'diplome') {
+    var v = t('Votre diplôme'); if (v) return { dit: [v.g === 'À vérifier' ? '' : v.g + '.', v.p].filter(Boolean), demander: '', liens: [], promesse: 'Ce que votre diplôme vaut pour ce métier, et où le faire confirmer.' };
+    if (/\b(pas de|pas les|pas le|aucun|sans|jamais eu)\b/.test(n) && ch.cle !== 'preciser') return { dit: [ch.titre + '. ' + ch.texte], demander: '', liens: [d.metier.source], promesse: 'Le chemin pour entrer dans ce métier sans ce papier, et ce qu\u2019il demande.' };
+    return null;
+  }
+  if (x.sujet === 'age') {
+    var app = /^cfc/.test(ch.cle), dit = app ? ['Pour commencer un apprentissage en Suisse, il n\u2019y a pas de limite d\u2019âge supérieure : c\u2019est écrit sur orientation.ch.'] : [];
+    if (!front) dit.push('Dès 40 ans, viamia offre un bilan professionnel gratuit, dans tous les cantons.');
+    if (!dit.length) return null; dit.push('Ce qu\u2019un employeur en pensera, personne ne peut vous le promettre. Demandez-le à quelqu\u2019un qui fait ce métier.');
+    return { dit: dit, demander: 'Avez-vous déjà engagé quelqu\u2019un de mon âge qui débutait ?', liens: (app ? [['Faire un apprentissage en Suisse, sur orientation.ch', 'https://www.orientation.ch/fr/faire-un-apprentissage-en-suisse']] : []).concat(front ? [] : [['Le bilan gratuit viamia', 'https://viamia.ch/fr/']]), promesse: 'Ce que dit la règle, et la question franche à poser à quelqu\u2019un du métier.' };
+  }
+  if (x.sujet === 'argent') {
+    if (!aidesPayer.length) return null;
+    return { dit: ['Avant de payer quoi que ce soit, demandez :'].concat(aidesPayer.slice(0, 2).map(function (r) { return r.nom + '. ' + r.ce_que_fait; })), demander: '', liens: aidesPayer.slice(0, 2).filter(function (r) { return /^https:/.test(r.url || ''); }).map(function (r) { return [r.nom, r.url]; }), promesse: aidesPayer.length > 1 ? 'Les aides à demander avant de payer une formation.' : 'L\u2019aide à demander avant de payer une formation.' };
+  }
+  if (x.sujet === 'temps') {
+    var b = d._debut; if (b && b.cle === 'programmer') return { dit: ['Le premier cours se suit en ligne, à l\u2019heure que vous voulez : pas de soirée fixe, pas de trajet.', 'Pour la suite, demandez toujours si les cours sont en ligne ou à heure fixe avant de vous inscrire.'], demander: '', liens: [], promesse: 'Comment commencer sans cours du soir à heure fixe.' };
+    if (ch.cle !== 'emploi') return null;
+    return { dit: [ch.titre + '. ' + ch.texte], demander: 'Les cours ont lieu quels jours, et à quelle heure ?', liens: [d.metier.source], promesse: 'Le chemin qui se suit en gardant un emploi, et la question à poser à l\u2019école.' };
+  }
+  if (x.sujet === 'embauche') {
+    var e = t('Embauche'), no = t('Le marché, franchement'); if (!e) return null;
+    return { dit: [e.g + '. ' + (e.p || ''), no ? no.p : ''].filter(Boolean), demander: 'Prenez-vous parfois quelqu\u2019un qui débute ?', liens: [['Voir les offres', d.metier.offres]], promesse: 'Si on engage dans ce métier en ce moment, et la question à poser.' };
+  }
+  return null;
+}
+
+function _doutesVivantV3(v, top, d, data) {
+  if (!top) return [];
+  var R = data.ressources_utiles || {}, payer = (R.financement || []).map(function (id) { return _ressourceParId(id); }).filter(function (r) { return r && r.verifie && r.ce_que_fait; }), vus = {}, tous = (v.doutes || []).concat(_doutesCodeV3());
+  
+  tous = tous.filter(function (x) { return x.sujet === 'salaire' && /\d{4}/.test(_normDouteV3(x.cite)); }).concat(tous.filter(function (x) { return x.sujet !== 'salaire' || !/\d{4}/.test(_normDouteV3(x.cite)); }));
+  var deb = tous.filter(function (x) { return x.sujet === 'savoir'; }).map(function (x) { return _apprendreV3(x.cite, top.id); }).filter(Boolean)[0]; d._debut = deb || null;
+  return tous.map(function (x) {
+    if (vus[x.sujet]) return null; var r = _repondreDouteV3(x, top, d, payer); if (!r) return null;
+    vus[x.sujet] = 1; return Object.assign({ sujet: x.sujet, n: x.n, cite: _majuscule(x.cite) }, r);
+  }).filter(Boolean).sort(function (a, b) { return a.n - b.n; }).slice(0, 4);
+}
 
 
 function _phraseCourteV3(t, max) {
@@ -18354,6 +18626,7 @@ function _construireVivantV3(data, prenom) {
   var top = metiers[0];
   if (top) d.metier = { nom: nom(top), fort: fort(top), choisi: !!top._choixMiroir && !_aRegarderV3(top.id), libChoix: top._choixMiroir ? _libChoixV3(top.id) : '', cadre: top._cadre || '', pourquoi: pourquoi(top), jour: _tachesMetierV3(top.id, 3).map(function (t, i) { return [_iconeTacheV3(t, i), t]; }),
     salaire: _salaireVivantV3(top, min), tuiles: _tuilesMetierV3(top), source: src(top), offres: _jobupUrl(top.titre) };
+  d.doutes = _doutesVivantV3(v, top, d, data);
   d.pistes = metiers.slice(1).map(function (m) {
     var s = _salaireVivantV3(m, min), ch = _cheminV3(m);
     return { nom: nom(m), fort: fort(m), cadre: m._cadre || '', s: (s.deb ? 'Dès CHF ' + mille(s.deb) + ' brut. ' : '') + ch.titre, pourquoi: pourquoi(m), jour: _tachesMetierV3(m.id, 3),
@@ -18385,6 +18658,9 @@ function _construireVivantV3(data, prenom) {
   var flou = /(^|[^a-zà-ÿ])(lui|leur|l['’]|le|la|les) [a-zà-ÿ]+/i.test(pas) && /^(je|j['’])/i.test(pas), clair = flou && et.length && _racinesCommunesV3(et[0][1], pas) ? et[0][1].replace(/[.\s]+$/, '') : '';
   if (clair) et[0] = ['Cette semaine', clair + '. Vos mots : « ' + pas + ' ».'];
   else if (pas) { if (et.length) et[0] = ['Cette semaine', 'Votre premier pas : « ' + pas + ' ».']; else et = [['Cette semaine', 'Votre premier pas : « ' + pas + ' ».']]; }
+  
+  if (d._debut && et.length && !et.slice(0, 3).some(function (x) { return /cours|initiation|bases/i.test(x[1]); })) et.splice(1, 0, ['Puis', d._debut.etape]);
+  delete d._debut;
   d.etapes = et;
   var date = ''; try { date = String(quizAnswers.engagementDate || ''); } catch (e) {}
   date = pas && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date.split('-').reverse().join('.') : '';
@@ -18473,6 +18749,9 @@ function _duoV3(l) { return l.map(function (q) { return '<h4>' + _xV3(q[0]) + '<
 function _htmlParcoursV3(l) {
   return (l || []).length ? '<div class="tri"><h2 class="r">Votre parcours, remis en ordre</h2><ol>' + l.map(function (e) { return '<li class="r"><h3>' + _xV3(e.etape) + '</h3>' + (e.raison ? '<p>' + _xV3(e.raison) + '</p>' : '') + (e.laisse ? '<p class="ga"><b>' + _xV3('Il vous en reste :') + '</b> ' + _xV3(e.laisse) + '</p>' : '') + '</li>'; }).join('') + '</ol></div>' : '';
 }
+function _htmlDoutesV3(l) {
+  return (l || []).length ? '<div class="dou"><h2 class="r">' + (l.length > 1 ? 'Vos doutes, un par un' : 'Votre doute') + '</h2>' + l.map(function (x) { return '<article class="r"><q>' + _xV3(x.cite) + '</q>' + x.dit.map(function (p) { return '<p>' + _xV3(p) + '</p>'; }).join('') + (x.demander ? '<p class="dm"><b>' + _xV3('La question à poser :') + '</b> ' + _xV3('« ' + x.demander + ' »') + '</p>' : '') + (x.liens.length ? '<p class="lk">' + x.liens.map(_lienV3).join('<br>') + '</p>' : '') + '</article>'; }).join('') + '</div>' : '';
+}
 
 function _rendreVivantV3(d) {
   var mo = d.moments || [], m = d.metier, pi = d.pistes || [], et = d.etapes || [], as = d.assoc || [], fin = d.fin || {}, NB = ['', 'une autre porte', 'deux autres portes', 'trois autres portes', 'quatre autres portes'];
@@ -18491,7 +18770,7 @@ function _rendreVivantV3(d) {
     h += '<section class="scene"><div>' + _roseV3(_ROSE_JOUR_V3) + '<div class="txt"><p class="av">' + _xV3(avant) + '</p><div class="ap"><p class="lab">' + (m.libChoix ? m.libChoix : m.choisi ? 'La journée que vous avez choisie' : m.fort ? 'Le métier qui vous ressemble le plus' : 'La première piste à essayer') + '</p><h2>' + _xV3(m.nom) + '</h2>' + _resV3(m.fort) + '</div></div></div></section>';
     h += '<section class="met"><div class="in l"><h2 class="r">Pourquoi vous</h2><p class="pq r">' + _xV3(m.pourquoi) + '</p>' + (m.cadre ? '<p class="r cadre">' + _xV3('Votre métier, dans un autre cadre : ' + m.cadre + '.') + '</p>' : '')
       + (m.jour.length ? '<h3 class="r">Votre journée</h3><ul class="jour">' + m.jour.map(function (j) { return '<li class="r">' + _icV3(j[0]) + '<span>' + _xV3(j[1]) + '</span></li>'; }).join('') + '</ul>' : '')
-      + '<h2 class="r">Et pour votre vie ?</h2><p class="leg r"><span><i class="ok"></i>Ça colle</span><span><i class="att"></i>Attention</span><span><i class="voir"></i>À vérifier</span></p>'.replace(' ?', _V3N + '?') + '<div class="tu">' + _htmlSalaireV3(m.salaire) + _tuilesRangeesV3(m.tuiles).map(_htmlTuileV3).join('') + '</div><p class="lk">' + _lienV3(m.source) + '<br>' + _lienV3(['Voir les offres', m.offres]) + '</p></div></section>';
+      + '<h2 class="r">Et pour votre vie ?</h2><p class="leg r"><span><i class="ok"></i>Ça colle</span><span><i class="att"></i>Attention</span><span><i class="voir"></i>À vérifier</span></p>'.replace(' ?', _V3N + '?') + '<div class="tu">' + _htmlSalaireV3(m.salaire) + _tuilesRangeesV3(m.tuiles).map(_htmlTuileV3).join('') + '</div><p class="lk">' + _lienV3(m.source) + '<br>' + _lienV3(['Voir les offres', m.offres]) + '</p>' + _htmlDoutesV3(d.doutes) + '</div></section>';
   }
   if (pi.length || d.horsBase || d.noteFormation) h += '<section class="aut"><div class="in">'+ (d.horsBase ? '<div class="hb r"><h3>' + _xV3('Le métier dont vous avez parlé') + '</h3><p>' + _xV3(d.horsBase.texte) + '</p>' + d.horsBase.sources.map(function (s) { return '<p class="lk">' + _lienV3([s.nom, s.url]) + (s.note ? '<br>' + _xV3(s.note) : '') + '</p>'; }).join('') + '</div>' : '') + (pi.length || d.noteFormation ? '<h2 class="r">' + _xV3(pi.length ? 'Si ce n\u2019est pas ça, ' + (NB[pi.length] || 'd\u2019autres portes') : 'À savoir') + '</h2>' : '') + (d.noteFormation ? '<p class="nf r">' + _xV3(d.noteFormation) + '</p>' : '') + pi.map(_htmlPisteV3).join('') + '</div></section>';
   h += '<section class="par"><div class="in"><h2 class="r">À qui parler</h2>'
@@ -18565,6 +18844,7 @@ h3{font-size:22px;line-height:1.2}
 .ech{position:relative;height:16px;border-radius:8px;background:#fff;margin:52px 0 34px}.ech .pl{position:absolute;top:0;bottom:0;border-radius:8px;background:var(--co);transform-origin:0 50%}.ok .ech .pl{background:var(--em)}
 .ech .mn{position:absolute;top:-10px;bottom:-10px;width:3px;margin-left:-1px;background:var(--ink)}.ech span{position:absolute;white-space:nowrap;font-size:14px;font-weight:600}.ech .mn span{bottom:100%;left:0;transform:translateX(-50%);padding-bottom:3px}.ech .a{top:22px}
 .lk{font-size:15px;color:var(--mut);margin-top:18px}
+.dou{margin-top:64px}.dou article{background:#fff;border-radius:20px;padding:24px 22px;margin-bottom:14px}.dou q{display:block;quotes:"«\\00a0" "\\00a0»";font:600 22px/1.3 var(--t);margin-bottom:12px;overflow-wrap:anywhere}.dou article p+p{margin-top:10px}.dou .dm{background:var(--es);border-radius:14px;padding:12px 14px}.dou .lk a{display:inline-block;padding:4px 0}
 /* autres */
 .aut{background:var(--cream2)}
 details{background:#fff;border-radius:20px;margin-bottom:12px;overflow:clip}summary{list-style:none;cursor:pointer;padding:20px;display:grid;grid-template-columns:1fr 34px;gap:4px 14px;align-items:center}summary::-webkit-details-marker{display:none}
@@ -18707,7 +18987,8 @@ function _papierVivantV3(d) {
       + (m.jour.length ? '<div class="card"><h3 style="margin-bottom:9px">Votre journée</h3>' + rangs(m.jour.map(function (j) { return '<div class="b nuit j">' + _icV3(j[0]) + '<span>' + x(j[1]) + '</span></div>'; }), 3) + '</div>' : '')
       + '<h3 style="margin:12px 0 9px">' + x('Et pour votre vie ?') + '</h3><p class="mhead leg"><span><i class="ok"></i>Ça colle</span><span><i class="att"></i>Attention</span><span><i></i>À vérifier</span></p>'
       + '<div class="card g1"><div class="b ' + (s.e === 'voir' ? '' : s.e || '') + '"><div class="h">' + _icV3('franc') + '<h3>Salaire de départ</h3></div>' + (s.deb ? '<p class="gros">' + _milleV3(s.deb) + '</p><p>' + x('CHF brut par mois' + (s.exp ? ', puis ' + s.exp + ' avec de l\u2019expérience' : '') + '.' + (s.min ? ' Votre minimum : ' + s.min + ' net.' : '')).replace(/(\d)(\d{3})(?=[ .\u00a0])/g, '$1' + _V3N + '$2') + '</p><p>' + x(s.note) + '</p>' : '<b class="gt">Pas de chiffre assez précis</b><p>' + x('Demandez-le à l\u2019association du métier, ou pendant votre demi-journée sur place.') + '</p>') + '</div></div>'
-      + rangs(pet.map(tuile), 2) + rangs(gr.map(tuile), 1) + '<p class="src">' + x(m.source[0] + ' : ' + court(m.source[1])) + '</p></section>';
+      + rangs(pet.map(tuile), 2) + rangs(gr.map(tuile), 1) + '<p class="src">' + x(m.source[0] + ' : ' + court(m.source[1])) + '</p>'
+      + ((d.doutes || []).length ? '<h3 style="margin:18px 0 9px">' + (d.doutes.length > 1 ? 'Vos doutes, un par un' : 'Votre doute') + '</h3>' + d.doutes.map(function (q) { return '<div class="card g1"><div class="b"><h3>' + x('« ' + q.cite + ' »') + '</h3>' + q.dit.map(function (p) { return '<p>' + x(p) + '</p>'; }).join('') + (q.demander ? '<p><b>' + x('La question à poser :') + '</b> ' + x('« ' + q.demander + ' »') + '</p>' : '') + q.liens.map(function (y) { return '<p class="src" style="margin:6px 0 0">' + x(y[0] + ' : ' + court(y[1])) + '</p>'; }).join('') + '</div></div>'; }).join('') : '') + '</section>';
   }
   
   if ((d.pistes || []).length || d.horsBase || d.noteFormation) h += '<section><h2>' + x((d.pistes || []).length ? 'Si ce n\u2019est pas ça' : 'Et aussi') + '</h2>' + (d.noteFormation ? '<p class="intro">' + x(d.noteFormation) + '</p>' : '') + (d.pistes || []).map(function (p) {
@@ -20160,6 +20441,8 @@ function utilisateurAPaye() { return hasPaidReport() || !!(_rapportPaye && windo
 
 
 function afficherMessagePaiement() {
+  const bloc = document.getElementById('conf-payer');
+  if (bloc) bloc.style.display = 'block';
   const pBtn = document.getElementById('btn-premium');
   if (pBtn) pBtn.style.display = 'inline-flex';
   try { _syncBoutonPremium(); } catch (e) {}
@@ -20258,7 +20541,7 @@ function _stashReport() {
     if (window._reportData) {
       _memoEcrire(_REPORT_STASH_KEY, JSON.stringify(window._reportData));
       _memoEcrire(_REPORT_CTX_KEY, JSON.stringify({ quizAnswers: quizAnswers, chatHistory: chatHistory, chatProfile: chatProfile,
-        etatV3: _etatV3AGarder(), ts: Date.now(), paye: _rapportPaye, pub: _pubOrigine() }));
+        etatV3: _etatV3AGarder(), ts: Date.now(), paye: _rapportPaye, pub: _pubOrigine(), place: (typeof _modePlace === 'function' && _modePlace()) ? _place : null }));
     }
   } catch (e) { console.warn('stash report:', e.message); }
 }
@@ -20283,6 +20566,7 @@ function _restoreReport() {
       if (Array.isArray(ctx.chatHistory) && !(Array.isArray(chatHistory) && chatHistory.length)) {
         chatHistory = ctx.chatHistory;
         if (ctx.chatProfile) chatProfile = ctx.chatProfile;
+        if (ctx.place) { _placeForce = true; _place = Object.assign(_nouvelEtatPlace(), ctx.place); }
         _remettreEtatV3(ctx.etatV3 ? Object.assign({}, ctx.etatV3, { miroirLance: false }) : null);   
       }
       _rapportPaye = ctx.paye || null;
@@ -20562,6 +20846,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 
+const _LIB_PAYER = 'Payer et ouvrir mon rapport';
 async function startStripeCheckout() {
   
   if (hasPaidReport()) {
@@ -20612,7 +20897,7 @@ async function startStripeCheckout() {
     _gaEvtCheckout(data.sessionId || data.url, function () { window.location.href = data.url; });
   } catch (e) {
     console.warn('Stripe checkout error:', e.message);
-    if (btn) { btn.disabled = false; btn.textContent = `📄 Télécharger le rapport complet — ${STRIPE_PRODUCT_PRICE} CHF`; }
+    if (btn) { btn.disabled = false; btn.textContent = _LIB_PAYER; }
     
     if (e.message === 'price_mismatch') {
       showToast('❌', "Le paiement est momentanément indisponible (vérification de prix). Écrivez à " + LEGAL.email + ", nous corrigeons tout de suite — aucun montant n'a été prélevé.", 'error', 10000);
@@ -20672,6 +20957,8 @@ async function checkStripeReturn() {
       const btnDl = document.getElementById('btn-download-rapport');
       const pBtn  = document.getElementById('btn-premium');
       if (pBtn) pBtn.style.display = 'none';
+      ['conf-payer', 'conf-retient'].forEach(function (id) { const x = document.getElementById(id); if (x) x.style.display = 'none'; });
+      if (btnDl) btnDl.style.display = '';
 
       if (_ok) {
         if (btnDl) {
